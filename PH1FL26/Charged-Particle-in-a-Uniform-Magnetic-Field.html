@@ -1,205 +1,182 @@
 <!DOCTYPE html>
-<html><head>
-<meta http-equiv="content-type" content="text/html; charset=UTF-8">
-  <meta charset="utf-8">
-  <title>Charged Particle in a Uniform Magnetic Field</title>
-  <script src="Charged%20Particle%20in%20a%20Uniform%20Magnetic%20Field_files/p5.min_w527.js"></script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charged Particle in a Uniform Magnetic Field</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:12px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0b1020;color:#e5e7eb;font-size:14px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:18px;margin:0 0 8px}
+  .stage{position:relative;width:100%;aspect-ratio:700/450;background:rgb(20,25,35);border-radius:8px;overflow:hidden}
+  canvas{display:block;width:100%;height:100%}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 18px;margin:12px 0}
+  .ctl label{display:flex;justify-content:space-between;font-weight:700}
+  .ctl output{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:#fcd34d}
+  .ctl input{width:100%;accent-color:#f59e0b}
+  .buttons{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;font-weight:600;color:#fff;background:#334155;border:1px solid #475569;border-radius:6px;padding:7px 14px;cursor:pointer;min-height:36px}
+  button:hover{background:#475569}
+  button.fire{background:#b45309;border-color:#d97706}button.fire:hover{background:#d97706}
+  button:focus-visible,input:focus-visible{outline:2px solid #fde047;outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-color-scheme:light){body{background:#f1f5f9;color:#0f172a}.ctl output{color:#b45309}}
+</style>
 </head>
 <body>
+<div class="wrap">
+  <h1>Charged Particle in a Uniform Magnetic Field</h1>
+  <div class="stage"><canvas id="cv" role="img" aria-label="A charged particle moving in a uniform magnetic field. Crosses mean the field points into the page, dots mean out of the page. Green arrow: velocity. Red arrow: acceleration."></canvas></div>
+
+  <div class="controls">
+    <div class="ctl"><label for="q">Charge (q): <output id="q-o" for="q">+1</output></label><input type="range" id="q" min="-5" max="5" step="0.5" value="1"></div>
+    <div class="ctl"><label for="m">Mass (m): <output id="m-o" for="m">2</output></label><input type="range" id="m" min="1" max="10" step="0.5" value="2"></div>
+    <div class="ctl"><label for="v">Speed (v): <output id="v-o" for="v">10</output></label><input type="range" id="v" min="1" max="20" step="1" value="10"></div>
+    <div class="ctl"><label for="B">B field (B): <output id="B-o" for="B">+2 (into page)</output></label><input type="range" id="B" min="-5" max="5" step="0.5" value="2"></div>
+  </div>
+  <div class="buttons">
+    <button type="button" id="fire" class="fire">Fire Particle</button>
+    <button type="button" id="pause" aria-pressed="false">Pause / Resume</button>
+    <button type="button" id="clear">Clear Trail</button>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</div>
+
 <script>
-// Charged Particle in a Uniform Magnetic Field Simulation (v3)
-// Exact circular motion (no energy gain), visible orbit scale,
-// real-time units, velocity (green) and acceleration (red) vectors,
-// and kinetic energy readout.
+/* Charged Particle in a Uniform Magnetic Field (vanilla JS version)
+   Exact circular motion (no energy gain), visible orbit scale, real-time units,
+   velocity (green) and acceleration (red) vectors, and kinetic energy readout. */
+(function () {
+  'use strict';
+  var W = 700, H = 450;              /* drawing coordinates; the canvas scales to fit */
+  var DT = 1 / 60;                   /* one step = 1/60 s, so "s" is real seconds */
+  var PX_PER_UNIT = 6;               /* pixels per simulation length unit */
+  var cv = document.getElementById('cv'), g = cv.getContext('2d');
+  function $(id) { return document.getElementById(id); }
+  function val(id) { return parseFloat($(id).value); }
 
-let chargeSlider, massSlider, velSlider, fieldSlider;
-let fireButton, pauseButton, clearButton;
-let isPaused = false;
+  var x, y, vx, vy, trail = [], speed0 = 0, paused = false;
 
-// Particle state (position in pixels, velocity in simulation units/s)
-let x, y;
-let vx, vy;
-let trail = [];
-let speed0 = 0; // launch speed, used for HUD formulas
+  function resize() {
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, s = r.width / W;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    g.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
+  }
 
-const dt = 1 / 60;          // time step = one frame at 60 fps, so "s" is real seconds
-const PX_PER_UNIT = 6;      // pixels per simulation length unit (makes orbits visible)
+  function fire() {
+    x = 150; y = H / 2;
+    speed0 = val('v');
+    vx = speed0; vy = 0;
+    trail = [];
+  }
 
-function setup() {
-  createCanvas(700, 450);
-  frameRate(60);
-
-  createSpan('<b>Charge (q): </b>');
-  chargeSlider = createSlider(-5, 5, 1, 0.5);
-
-  createSpan(' &nbsp; <b>Mass (m): </b>');
-  massSlider = createSlider(1, 10, 2, 0.5);
-
-  createSpan(' &nbsp; <b>Speed (v): </b>');
-  velSlider = createSlider(1, 20, 10, 1);
-
-  createSpan(' &nbsp; <b>B Field (B): </b>');
-  fieldSlider = createSlider(-5, 5, 2, 0.5);
-
-  createElement('br');
-  createElement('br');
-
-  fireButton = createButton('Fire Particle');
-  fireButton.mousePressed(resetParticle);
-
-  pauseButton = createButton('Pause / Resume');
-  pauseButton.mousePressed(() => { isPaused = !isPaused; });
-
-  clearButton = createButton('Clear Trail');
-  clearButton.mousePressed(() => { trail = []; });
-
-  resetParticle();
-}
-
-function resetParticle() {
-  x = 150;
-  y = height / 2;
-  speed0 = velSlider.value();
-  vx = speed0;
-  vy = 0;
-  trail = [];
-}
-
-function draw() {
-  background(20, 25, 35);
-
-  let B = fieldSlider.value();
-  let q = chargeSlider.value();
-  let m = massSlider.value();
-  drawBFieldGrid(B);
-
-  if (!isPaused) {
-    // Angular frequency (cyclotron frequency): w = qB/m
-    // Equations of motion in screen coordinates (y points DOWN, and B > 0
-    // is drawn as "into the page"):  ax = w*vy,  ay = -w*vx
-    let w = (q * B) / m;
-    let theta = w * dt;
-
-    if (abs(theta) > 1e-9) {
-      let c = cos(theta);
-      let s = sin(theta);
-
-      // Exact displacement over one step (integral of v over dt)
-      let dx = (vx * s + vy * (1 - c)) / w;
-      let dy = (vy * s - vx * (1 - c)) / w;
-
-      // Exact rotation of the velocity vector (speed stays constant)
-      let nvx = vx * c + vy * s;
-      let nvy = vy * c - vx * s;
-
-      x += dx * PX_PER_UNIT;
-      y += dy * PX_PER_UNIT;
-      vx = nvx;
-      vy = nvy;
-    } else {
-      // No force (q = 0 or B = 0): straight line
-      x += vx * dt * PX_PER_UNIT;
-      y += vy * dt * PX_PER_UNIT;
+  function step() {
+    var q = val('q'), m = val('m'), B = val('B');
+    /* Cyclotron angular frequency w = qB/m.
+       Screen coordinates: y points DOWN, and B > 0 is drawn as "into the page":
+       ax = w vy, ay = -w vx */
+    var w = (q * B) / m, th = w * DT;
+    if (Math.abs(th) > 1e-9) {
+      var c = Math.cos(th), s = Math.sin(th);
+      var dx = (vx * s + vy * (1 - c)) / w;          /* exact displacement over one step */
+      var dy = (vy * s - vx * (1 - c)) / w;
+      var nvx = vx * c + vy * s, nvy = vy * c - vx * s; /* exact rotation: speed stays constant */
+      x += dx * PX_PER_UNIT; y += dy * PX_PER_UNIT; vx = nvx; vy = nvy;
+    } else {                                          /* no force (q = 0 or B = 0): straight line */
+      x += vx * DT * PX_PER_UNIT; y += vy * DT * PX_PER_UNIT;
     }
-
-    trail.push(createVector(x, y));
+    trail.push([x, y]);
     if (trail.length > 600) trail.shift();
   }
 
-  // Trail
-  noFill();
-  stroke(255, 204, 0, 180);
-  strokeWeight(2);
-  beginShape();
-  for (let pt of trail) vertex(pt.x, pt.y);
-  endShape();
-
-  // Velocity vector (green)
-  drawArrow(x, y, vx * 3, vy * 3, color(0, 255, 150));
-
-  // Acceleration vector (red): a = F/m, with F = q v x B -> (q*vy*B, -q*vx*B) on screen
-  let ax = (q * vy * B) / m;
-  let ay = (-q * vx * B) / m;
-  let amag = sqrt(ax * ax + ay * ay);
-  if (amag > 1e-9) {
-    let len = min(80, 10 + amag * 3); // capped so it stays on screen
-    drawArrow(x, y, (ax / amag) * len, (ay / amag) * len, color(255, 60, 60));
+  function arrow(x0, y0, dx, dy, col) {
+    var L = Math.hypot(dx, dy); if (L < 1) return;
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + dx, y0 + dy); g.stroke();
+    g.save(); g.translate(x0 + dx, y0 + dy); g.rotate(Math.atan2(dy, dx));
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(-8, 4); g.lineTo(-8, -4); g.closePath(); g.fill();
+    g.restore();
   }
 
-  // Particle
-  noStroke();
-  if (q > 0) fill(255, 150, 50);
-  else if (q < 0) fill(75, 150, 255);
-  else fill(180);
-  circle(x, y, 16);
-
-  drawHUD(q, m, B);
-}
-
-function drawArrow(x0, y0, dx, dy, col) {
-  let L = sqrt(dx * dx + dy * dy);
-  if (L < 1) return;
-  stroke(col);
-  fill(col);
-  strokeWeight(2);
-  line(x0, y0, x0 + dx, y0 + dy);
-  push();
-  translate(x0 + dx, y0 + dy);
-  rotate(atan2(dy, dx));
-  noStroke();
-  triangle(0, 0, -8, 4, -8, -4);
-  pop();
-}
-
-function drawBFieldGrid(B) {
-  stroke(60, 80, 110);
-  strokeWeight(1);
-  fill(60, 80, 110);
-  for (let gx = 40; gx < width; gx += 60) {
-    for (let gy = 40; gy < height; gy += 60) {
-      if (B > 0) {
-        // Into page: 'x'
-        line(gx - 4, gy - 4, gx + 4, gy + 4);
-        line(gx + 4, gy - 4, gx - 4, gy + 4);
-      } else if (B < 0) {
-        // Out of page: dot
-        circle(gx, gy, 4);
+  function fieldGrid(B) {
+    g.strokeStyle = g.fillStyle = 'rgb(60,80,110)'; g.lineWidth = 1;
+    for (var gx = 40; gx < W; gx += 60) for (var gy = 40; gy < H; gy += 60) {
+      if (B > 0) {                                     /* into page: x */
+        g.beginPath(); g.moveTo(gx - 4, gy - 4); g.lineTo(gx + 4, gy + 4); g.moveTo(gx + 4, gy - 4); g.lineTo(gx - 4, gy + 4); g.stroke();
+      } else if (B < 0) {                              /* out of page: dot */
+        g.beginPath(); g.arc(gx, gy, 2, 0, 2 * Math.PI); g.fill();
       }
     }
   }
-}
 
-function drawHUD(q, m, B) {
-  fill(255);
-  noStroke();
-  textSize(13);
-  textAlign(LEFT, TOP);
-
-  let v = sqrt(vx * vx + vy * vy);
-  let ke = 0.5 * m * v * v;
-  let hasForce = (q !== 0 && B !== 0);
-  let radius = hasForce ? abs((m * speed0) / (q * B)).toFixed(2) : "Infinity";
-  let period = hasForce ? abs((2 * PI * m) / (q * B)).toFixed(2) : "N/A";
-
-  text(`Cyclotron Radius (r = mv / qB): ${radius} units  (${hasForce ? (radius * PX_PER_UNIT).toFixed(0) : "-"} px)`, 15, 15);
-  text(`Period of Motion (T = 2πm / qB): ${period} s`, 15, 35);
-  text(`Speed: ${v.toFixed(2)}   Kinetic Energy: ${ke.toFixed(2)} J (constant)`, 15, 55);
-  text(`Particle Charge: ${q > 0 ? '+' + q : q} C`, 15, 75);
-
-  // Legend
-  fill(0, 255, 150);
-  text("green = velocity", width - 150, 15);
-  fill(255, 60, 60);
-  text("red = acceleration", width - 150, 35);
-
-  // Off-screen warning
-  if (x < 0 || x > width || y < 0 || y > height) {
-    fill(255, 200, 80);
-    textAlign(CENTER, CENTER);
-    text("Particle left the view. Press 'Fire Particle' or lower v / raise qB.", width / 2, height - 20);
+  function hud(q, m, B) {
+    var v = Math.hypot(vx, vy), ke = 0.5 * m * v * v, has = q !== 0 && B !== 0;
+    var r = has ? Math.abs((m * speed0) / (q * B)) : Infinity;
+    var T = has ? Math.abs((2 * Math.PI * m) / (q * B)) : NaN;
+    g.font = '13px system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = '#fff';
+    g.fillText('Cyclotron Radius (r = mv / qB): ' + (has ? r.toFixed(2) + ' units  (' + (r * PX_PER_UNIT).toFixed(0) + ' px)' : 'Infinity units  (- px)'), 15, 15);
+    g.fillText('Period of Motion (T = 2\u03C0m / qB): ' + (has ? T.toFixed(2) + ' s' : 'N/A s'), 15, 35);
+    g.fillText('Speed: ' + v.toFixed(2) + '   Kinetic Energy: ' + ke.toFixed(2) + ' J (constant)', 15, 55);
+    g.fillText('Particle Charge: ' + (q > 0 ? '+' + q : q) + ' C', 15, 75);
+    g.fillStyle = 'rgb(0,255,150)'; g.fillText('green = velocity', W - 150, 15);
+    g.fillStyle = 'rgb(255,60,60)'; g.fillText('red = acceleration', W - 150, 35);
+    if (x < 0 || x > W || y < 0 || y > H) {
+      g.fillStyle = 'rgb(255,200,80)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText("Particle left the view. Press 'Fire Particle' or lower v / raise qB.", W / 2, H - 20);
+    }
   }
-}
+
+  function render() {
+    var q = val('q'), m = val('m'), B = val('B');
+    g.fillStyle = 'rgb(20,25,35)'; g.fillRect(0, 0, W, H);
+    fieldGrid(B);
+    if (trail.length > 1) {                            /* trail */
+      g.strokeStyle = 'rgba(255,204,0,0.7)'; g.lineWidth = 2; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(trail[0][0], trail[0][1]);
+      for (var i = 1; i < trail.length; i++) g.lineTo(trail[i][0], trail[i][1]);
+      g.stroke();
+    }
+    arrow(x, y, vx * 3, vy * 3, 'rgb(0,255,150)');     /* velocity */
+    var ax = (q * vy * B) / m, ay = (-q * vx * B) / m, am = Math.hypot(ax, ay);   /* a = qv x B / m */
+    if (am > 1e-9) { var len = Math.min(80, 10 + am * 3); arrow(x, y, ax / am * len, ay / am * len, 'rgb(255,60,60)'); }
+    g.fillStyle = q > 0 ? 'rgb(255,150,50)' : q < 0 ? 'rgb(75,150,255)' : 'rgb(180,180,180)';
+    g.beginPath(); g.arc(x, y, 8, 0, 2 * Math.PI); g.fill();
+    hud(q, m, B);
+  }
+
+  /* slider readouts */
+  function fmtSigned(v) { return v > 0 ? '+' + v : String(v); }
+  function showVals() {
+    var B = val('B');
+    $('q-o').textContent = fmtSigned(val('q'));
+    $('m-o').textContent = val('m');
+    $('v-o').textContent = val('v');
+    $('B-o').textContent = fmtSigned(B) + (B > 0 ? ' (into page)' : B < 0 ? ' (out of page)' : ' (off)');
+  }
+  ['q', 'm', 'v', 'B'].forEach(function (id) { $(id).addEventListener('input', showVals); });
+
+  $('fire').addEventListener('click', function () { fire(); $('live').textContent = 'Particle fired.'; });
+  $('pause').addEventListener('click', function () {
+    paused = !paused; this.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    $('live').textContent = paused ? 'Paused.' : 'Running.';
+  });
+  $('clear').addEventListener('click', function () { trail = []; });
+
+  /* fixed 60 steps per second, independent of the screen refresh rate */
+  var last = null, acc = 0, FRAME = 1000 / 60;
+  function loop(t) {
+    if (last === null) last = t;
+    acc += Math.min(t - last, 250); last = t;
+    while (acc >= FRAME) { if (!paused) step(); acc -= FRAME; }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+  resize(); showVals(); fire();
+  requestAnimationFrame(loop);
+})();
 </script>
-
-
-<main><canvas id="defaultCanvas0" class="p5Canvas" style="width: 700px; height: 450px;" width="1400" height="900"></canvas></main><span><b>Charge (q): </b></span><input type="range" min="-5" max="5" step="0.5" value="1"><span> &nbsp; <b>Mass (m): </b></span><input type="range" min="1" max="10" step="0.5" value="5"><span> &nbsp; <b>Speed (v): </b></span><input type="range" min="1" max="20" step="1" value="10"><span> &nbsp; <b>B Field (B): </b></span><input type="range" min="-5" max="5" step="0.5" value="2"><br><br><button>Fire Particle</button><button>Pause / Resume</button><button>Clear Trail</button></body></html>
+</body>
+</html>
