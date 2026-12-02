@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collision Lab – Momentum &amp; Energy</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f8;--fg:#1b2333;--panel:#fff;--line:#e0e6f0;--muted:#5d6b82;--c1:#2f6fed;--c2:#e5603a;--cm:#1a9a6b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1017;--fg:#e8ecf4;--panel:#161d28;--line:#263143;--muted:#9aa8bd;--c1:#6a9bff;--c2:#ff8a63;--cm:#4cd1a0}}
+:root[data-theme="dark"]{--bg:#0c1017;--fg:#e8ecf4;--panel:#161d28;--line:#263143;--muted:#9aa8bd;--c1:#6a9bff;--c2:#ff8a63;--cm:#4cd1a0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:24px 18px 6px;max-width:1200px;margin:auto}h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;display:inline-block;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:12px 18px 20px;max-width:1200px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(20,30,50,.05),0 10px 30px rgba(20,30,50,.07)}
+canvas{width:100%;height:auto;display:block;border-radius:14px;background:linear-gradient(180deg,var(--bg),var(--panel));border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+button,select{font:inherit;font-weight:500;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
+button:hover,select:hover{border-color:var(--c1);transform:translateY(-1px);box-shadow:0 4px 10px rgba(47,111,237,.15)}button:active{transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--c1)}
+kbd{font:600 12px ui-monospace,Menlo,monospace;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:5px 16px;font-size:13px;color:var(--muted);margin:10px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.axs label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.axs select{max-width:230px}
+button:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none;border-color:var(--line)}
+button.p{background:linear-gradient(135deg,var(--c1),#7b5cf0);color:#fff;border-color:transparent;font-weight:600}
+button.p:hover{border-color:transparent}
+.ctl{margin:0 0 13px}.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.ctl b{color:var(--fg);font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--c1);margin:4px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+tr.h th{color:var(--fg);padding:9px 8px;background:var(--bg);text-align:left;font-size:12.5px}
+tr:not(.h):hover td{background:var(--bg)}
+.tw{overflow-x:auto}
+.ex{color:var(--muted);font-weight:400;font-size:12px}
+.gtabs{display:flex;gap:4px;flex-wrap:wrap;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;margin:0 0 12px}
+.gtabs button{border:0;background:transparent;padding:6px 14px;font-size:13px;box-shadow:none;color:var(--muted)}
+.gtabs button:hover{transform:none;box-shadow:none;color:var(--fg)}
+.gtabs button.on{background:var(--panel);color:var(--c1);font-weight:600;box-shadow:0 1px 4px rgba(20,30,50,.15)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.ph h2{margin:0}.ph button{padding:4px 10px;font-size:13px}
+.card h2{margin:0 0 8px;font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.card h2.sep{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.card h2::before{content:"";display:inline-block;width:4px;height:14px;border-radius:2px;background:linear-gradient(var(--c1),var(--c2));margin-right:8px;vertical-align:-2px}
+#imp{background:var(--bg);border-left:3px solid var(--cm);padding:9px 12px;border-radius:10px}
+.note{line-height:1.55}
+aside.card{align-self:start}@media(min-width:861px){aside.card{position:sticky;top:12px}}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.d2{display:none}.is2d .d2{display:block}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+</style></head><body>
+<header><h1>Collision Lab</h1><p>Rotating discs with contact friction · Physics 1 (calculus-based)</p></header>
+<main>
+<section class="card">
+<h2>Simulation</h2>
+<canvas id="cv" width="800" height="360"></canvas>
+<h2 class="sep">Playback &amp; Collision Type</h2>
+<div class="row" style="margin-top:0">
+<button class="p" id="play">▶ Play</button><button id="reset">↺ Reset</button>
+<select id="mode"><option value="1" selected="selected">1D collision</option><option value="2">2D collision</option></select>
+<label><input type="checkbox" id="trail" checked="checked"> trails</label>
+<label><input type="checkbox" id="gtog" checked="checked"> graphs</label>
+<button id="elastic">Elastic (e=1)</button><button id="inel">Perfectly inelastic (e=0)</button>
+</div>
+<div class="row" id="frames" style="gap:6px">
+<button id="fstart" title="Jump to first frame" disabled="disabled">⏮</button><button id="fprev" title="Back one frame (←)" disabled="disabled">◀ Frame</button><button id="fnext" title="Forward one frame (→)">Frame ▶</button><button id="fend" title="Jump to latest frame" disabled="disabled">⏭</button>
+<input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="Scrub through time" style="flex:1;min-width:150px;width:auto;margin:0">
+<span class="note" id="fr" style="margin:0;white-space:nowrap">frame 0 / 0 · t = 0.000 s</span></div>
+<div class="kb" aria-label="Keyboard shortcuts">
+<span><kbd>←</kbd> <kbd>→</kbd> back / forward 1 frame</span><span><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> 10 frames</span>
+<span><kbd>Home</kbd> <kbd>End</kbd> first / latest frame</span><span><kbd>P</kbd> play / pause</span><span><kbd>R</kbd> reset</span>
+<span>Drag the slider or click the graph to jump to a moment.</span>
+<span style="grid-column:1/-1">One frame = <b id="fdt" style="color:var(--fg)">0.0167 s</b> of simulated time. Every readout shows the selected instant.</span></div>
+<div id="gbox"><h2 class="sep">Graph</h2>
+<div class="row axs" style="margin:0 0 12px"><label>Y axis <select id="gy"><option value="0">Time (s)</option><option value="1" selected="selected">Position x (m)</option><option value="2">Position y (up +) (m)</option><option value="3">Velocity vₓ (m/s)</option><option value="4">Velocity v_y (m/s)</option><option value="5">Speed (m/s)</option><option value="6">Momentum pₓ (kg·m/s)</option><option value="7">Momentum p_y (kg·m/s)</option><option value="8">Kinetic energy (J)</option><option value="9">Spin ω (CCW +) (rad/s)</option><option value="10">Total momentum Σpₓ (kg·m/s)</option><option value="11">Total momentum Σp_y (kg·m/s)</option><option value="12">Total kinetic energy ΣKE (J)</option></select></label><label>X axis <select id="gx"><option value="0" selected="selected">Time (s)</option><option value="1">Position x (m)</option><option value="2">Position y (up +) (m)</option><option value="3">Velocity vₓ (m/s)</option><option value="4">Velocity v_y (m/s)</option><option value="5">Speed (m/s)</option><option value="6">Momentum pₓ (kg·m/s)</option><option value="7">Momentum p_y (kg·m/s)</option><option value="8">Kinetic energy (J)</option><option value="9">Spin ω (CCW +) (rad/s)</option><option value="10">Total momentum Σpₓ (kg·m/s)</option><option value="11">Total momentum Σp_y (kg·m/s)</option><option value="12">Total kinetic energy ΣKE (J)</option></select></label><button id="gswap" title="Swap the two axes">⇄ Swap</button></div>
+<canvas id="gc" width="800" height="300" style="cursor: crosshair; touch-action: pan-y;"></canvas>
+<p class="note" id="gnote">Pick any quantity for each axis. Blue = ball 1, orange = ball 2, gray = the whole system. Try Position x vs. Position y for each ball’s path, or Momentum vs. Velocity to see mass.</p></div>
+<h2 class="sep">Data: Before vs. Now</h2>
+<div class="tw"><table id="tb"><tbody><tr><th></th><th>Initial <span class="ex">(before the crash)</span></th><th>Now <span class="ex">(live)</span></th></tr><tr class="h"><th colspan="3">Linear momentum (kg·m/s) <span class="ex">(how much “motion” an object has: its mass × its velocity, with a direction)</span></th></tr><tr><td>p₁ = (pₓ, p_y) <span class="ex">(ball 1’s motion; first number = left/right, second = up/down)</span></td><td>10.00, 0.00</td><td>10.00, 0.00</td></tr><tr><td>|p₁| <span class="ex">(how big ball 1’s motion is, ignoring direction)</span></td><td>10.00</td><td>10.00</td></tr><tr><td>p₂ = (pₓ, p_y) <span class="ex">(ball 2’s motion; first number = left/right, second = up/down)</span></td><td>0.00, 0.00</td><td>0.00, 0.00</td></tr><tr><td>|p₂| <span class="ex">(how big ball 2’s motion is, ignoring direction)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>Σp = (pₓ, p_y) <span class="ex">(both balls added together; stays the same through a collision)</span></td><td>10.00, 0.00</td><td>10.00, 0.00</td></tr><tr class="h"><th colspan="3">Angular momentum about CM (kg·m²/s, CCW +) <span class="ex">(the “spinning motion” of the system. CM = center of mass, the balance point of the two balls; CCW = counter-clockwise)</span></th></tr><tr><td>ω₁ (rad/s) <span class="ex">(how fast ball 1 spins; positive = counter-clockwise)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>ω₂ (rad/s) <span class="ex">(how fast ball 2 spins; positive = counter-clockwise)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>Spin I₁ω₁ <span class="ex">(ball 1 spinning around its own center)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>Spin I₂ω₂ <span class="ex">(ball 2 spinning around its own center)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>Orbital L₁ <span class="ex">(ball 1 swinging around the center of mass, like a planet circling the sun)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>Orbital L₂ <span class="ex">(ball 2 swinging around the center of mass)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>Total L <span class="ex">(all spinning motion added up; stays the same through a collision)</span></td><td>0.00</td><td>0.00</td></tr><tr class="h"><th colspan="3">Energy and motion <span class="ex">(energy is the ability to make things change; moving and spinning objects have it)</span></th></tr><tr><td>KE total (J) <span class="ex">(kinetic energy: energy from moving plus spinning, measured in joules)</span></td><td>25.00</td><td>25.00</td></tr><tr><td>of which rotational (J) <span class="ex">(the part of that energy that comes from spinning)</span></td><td>0.00</td><td>0.00</td></tr><tr><td>KE lost (J) <span class="ex">(energy turned into heat, sound, or dents during the crash, and its % of the starting energy)</span></td><td>0.00</td><td>0.00 (0.0%)</td></tr><tr><td>Ball 1: speed, angle <span class="ex">(how fast it moves and in which direction; 0° = right, 90° = up)</span></td><td>5.00 m/s, 0°</td><td>5.00 m/s, 0°</td></tr><tr><td>Ball 2: speed, angle <span class="ex">(how fast it moves and in which direction; 0° = right, 90° = up)</span></td><td>0.00 m/s, 0°</td><td>0.00 m/s, 0°</td></tr></tbody></table></div>
+<h2 class="sep">Impulse</h2>
+<p class="note" id="imp">Impulse: no collision yet.</p>
+<h2 class="sep">Physics Notes</h2>
+<p class="note">Along the line of centers n̂: <code>v₁′ = v₁ − (1+e)·m₂/(m₁+m₂)·(v₁−v₂)ₙ</code>, impulse <code>J = ∫F dt = Δp</code>. Friction at the contact point adds a tangential impulse <code>Jₜ</code> (capped at μJₙ) that changes the spin: <code>Δω = −r·Jₜ/I</code>, with <code>I = ½mr²</code> (solid disc). The white radius mark shows each disc’s orientation. Angular momentum <code>L = Σ[m(r−R_cm)×v + Iω]</code> is taken about the center of mass (counter-clockwise +) and is conserved for any e and μ, as is total momentum. Kinetic energy (including rotation) is conserved only when e = 1 and friction dissipates nothing (μ = 0 or no slipping at the contact).</p>
+</section>
+<aside class="card" id="ctls"><div class="ph"><h2>Parameters</h2><button id="resetP" title="Set every slider back to its starting value">↺ Reset</button></div><div class="ctl"><label>Mass m₁<b id="o_m1">2 kg</b></label><input type="range" id="m1" min="0.5" max="10" step="0.5" value="2"></div><div class="ctl"><label>Mass m₂<b id="o_m2">3 kg</b></label><input type="range" id="m2" min="0.5" max="10" step="0.5" value="3"></div><div class="ctl"><label>Velocity v₁<b id="o_v1">5 m/s</b></label><input type="range" id="v1" min="-10" max="10" step="0.5" value="5"></div><div class="ctl"><label>Velocity v₂<b id="o_v2">0 m/s</b></label><input type="range" id="v2" min="-10" max="10" step="0.5" value="0"></div><div class="ctl"><label>Spin ω₁ (CCW +)<b id="o_w1">0 rad/s</b></label><input type="range" id="w1" min="-20" max="20" step="1" value="0"></div><div class="ctl"><label>Spin ω₂ (CCW +)<b id="o_w2">0 rad/s</b></label><input type="range" id="w2" min="-20" max="20" step="1" value="0"></div><div class="ctl"><label>Restitution e<b id="o_e">1 </b></label><input type="range" id="e" min="0" max="1" step="0.05" value="1"></div><div class="ctl"><label>Contact friction μ<b id="o_mu">0.30 </b></label><input type="range" id="mu" min="0" max="1" step="0.05" value="0.3"></div><div class="ctl d2"><label>Offset b/(r₁+r₂)<b id="o_b">0 </b></label><input type="range" id="b" min="-1" max="1" step="0.05" value="0"></div><div class="ctl d2"><label>Direction θ₁<b id="o_a1">0 °</b></label><input type="range" id="a1" min="-90" max="90" step="5" value="0"></div><div class="ctl d2"><label>Direction θ₂<b id="o_a2">0 °</b></label><input type="range" id="a2" min="-90" max="90" step="5" value="0"></div><div class="ctl"><label>Time scale<b id="o_ts">1 ×</b></label><input type="range" id="ts" min="0.1" max="2" step="0.1" value="1"></div><div><h2 class="sep">Settings</h2><div class="ctl"><label>Object style</label><select id="skin" style="width:100%;margin-top:6px"><option value="classic" selected="selected">Classic discs</option><option value="billiard">Billiard balls</option><option value="planet">Planets (Earth &amp; Mars)</option><option value="sports">Sports balls (basketball &amp; tennis)</option><option value="emoji">Smiley faces</option></select></div></div></aside>
+</main>
+<script>
+const S=40,W=800,H=360,CY=4.5,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const defs=[['m1','Mass m₁',0.5,10,0.5,2,'kg'],['m2','Mass m₂',0.5,10,0.5,3,'kg'],['v1','Velocity v₁',-10,10,0.5,5,'m/s'],['v2','Velocity v₂',-10,10,0.5,0,'m/s'],
+['w1','Spin ω₁ (CCW +)',-20,20,1,0,'rad/s'],['w2','Spin ω₂ (CCW +)',-20,20,1,0,'rad/s'],
+['e','Restitution e',0,1,0.05,1,''],['mu','Contact friction μ',0,1,0.05,0.3,''],
+['b','Offset b/(r₁+r₂)',-1,1,0.05,0,'',1],['a1','Direction θ₁',-90,90,5,0,'°',1],['a2','Direction θ₂',-90,90,5,0,'°',1],['ts','Time scale',0.1,2,0.1,1,'×']];
+const box=document.getElementById('ctls');
+defs.forEach(d=>{const w=document.createElement('div');w.className='ctl'+(d[7]?' d2':'');
+w.innerHTML=`<label>${d[1]}<b id="o_${d[0]}"></b></label><input type="range" id="${d[0]}" min="${d[2]}" max="${d[3]}" step="${d[4]}" value="${d[5]}">`;box.appendChild(w);});
+{const s=document.createElement('div');s.innerHTML='<h2 class="sep">Settings</h2><div class="ctl"><label>Object style</label><select id="skin" style="width:100%;margin-top:6px"><option value="classic">Classic discs</option><option value="billiard">Billiard balls</option><option value="planet">Planets (Earth &amp; Mars)</option><option value="sports">Sports balls (basketball &amp; tennis)</option><option value="emoji">Smiley faces</option></select></div>';box.appendChild(s);}
+const $=id=>document.getElementById(id),val=id=>+$(id).value;
+const rad=m=>0.25*Math.sqrt(m)+0.15;
+let B=[],t=0,playing=false,init=null,J=null,trails=[[],[]],fr=0;
+// Canvas y points down, so internal spin w is clockwise-positive; displayed values are converted to CCW-positive.
+function setup(){
+ const m1=val('m1'),m2=val('m2'),r1=rad(m1),r2=rad(m2),d2=$('mode').value==='2';
+ const a1=d2?val('a1')*Math.PI/180:0,a2=d2?val('a2')*Math.PI/180:0,off=d2?val('b')*(r1+r2):0;
+ B=[{m:m1,r:r1,I:.5*m1*r1*r1,th:0,w:-val('w1'),x:2.5,y:CY,vx:val('v1')*Math.cos(a1),vy:-val('v1')*Math.sin(a1),c:'--c1'},
+    {m:m2,r:r2,I:.5*m2*r2*r2,th:0,w:-val('w2'),x:12.5,y:CY-off,vx:val('v2')*Math.cos(a2),vy:-val('v2')*Math.sin(a2),c:'--c2'}];
+ t=0;J=null;trails=[[],[]];init=stats();hist=[];snaps=[];tpush=false;rec();
+ defs.forEach(d=>$('o_'+d[0]).textContent=(+val(d[0])).toFixed(d[4]<1?2:0).replace(/\.?0+$/,m=>m.includes('.')?'':m)+' '+d[6]);
+ draw();table();
+}
+function stats(){
+ const M=B[0].m+B[1].m,X=(B[0].m*B[0].x+B[1].m*B[1].x)/M,Y=(B[0].m*B[0].y+B[1].m*B[1].y)/M;
+ let px=0,py=0,ke=0,kr=0;
+ const q=B.map(b=>{px+=b.m*b.vx;py-=b.m*b.vy;const k=.5*b.I*b.w*b.w;kr+=k;ke+=.5*b.m*(b.vx*b.vx+b.vy*b.vy)+k;
+  return{px:b.m*b.vx,py:-b.m*b.vy,Lo:-b.m*((b.x-X)*b.vy-(b.y-Y)*b.vx),S:-b.I*b.w,w:-b.w,
+   sp:Math.hypot(b.vx,b.vy),an:Math.atan2(-b.vy,b.vx)*180/Math.PI}});
+ return{px,py,ke,kr,q,L:q[0].Lo+q[0].S+q[1].Lo+q[1].S};
+}
+function collide(){
+ const[a,b]=B,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),R=a.r+b.r;
+ if(d>=R||d===0)return;
+ const nx=dx/d,ny=dy/d,vn=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+ if(vn<=0)return;
+ const j=(1+val('e'))*vn/(1/a.m+1/b.m);
+ a.vx-=j/a.m*nx;a.vy-=j/a.m*ny;b.vx+=j/b.m*nx;b.vy+=j/b.m*ny;
+ // friction at the contact point: tangential impulse Jt (on ball 2 along t̂, −Jt on ball 1), |Jt| ≤ μJn
+ const tx=-ny,ty=nx,ra=a.r*d/R,rb=b.r*d/R,
+  vt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty-b.w*rb-a.w*ra,
+  K=1/a.m+1/b.m+ra*ra/a.I+rb*rb/b.I,lim=val('mu')*j,
+  jt=Math.max(-lim,Math.min(lim,-vt/K));
+ a.vx-=jt/a.m*tx;a.vy-=jt/a.m*ty;b.vx+=jt/b.m*tx;b.vy+=jt/b.m*ty;
+ a.w-=ra*jt/a.I;b.w-=rb*jt/b.I;
+ J={jn:j,jt,x:j*nx+jt*tx,y:-(j*ny+jt*ty)};
+}
+function step(){
+ const dt=val('ts')/60,n=10;
+ for(let i=0;i<n;i++){B.forEach(b=>{b.x+=b.vx*dt/n;b.y+=b.vy*dt/n;b.th+=b.w*dt/n});collide();}
+ t+=dt;
+ tpush=++fr%3==0;if(tpush)B.forEach((b,i)=>{trails[i].push([b.x,b.y]);if(trails[i].length>200)trails[i].shift()});
+ if(B.every(b=>b.x<-2||b.x>22||b.y<-2||b.y>11)){playing=false;$('play').textContent='▶ Play'}
+}
+function skin(i,b,x,y,R){
+ const st=$('skin').value,C=getComputedStyle(document.documentElement).getPropertyValue(b.c).trim();
+ g.save();g.beginPath();g.arc(x,y,R,0,7);g.clip();
+ if(st==='classic'){g.globalAlpha=.9;g.fillStyle=C;g.fillRect(x-R,y-R,2*R,2*R);g.restore();return;}
+ g.translate(x,y);g.rotate(b.th);
+ if(st==='billiard'){g.fillStyle=C;g.fillRect(-R,-R,2*R,2*R);g.fillStyle='#fff';g.beginPath();g.arc(.45*R,0,.38*R,0,7);g.fill();g.fillStyle='#111';g.font='bold '+Math.round(.42*R)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(String(i+1),.45*R,1);}
+ else if(st==='planet'){const sp=i?[['#8a3b1d',.2,.45,.28],['#8a3b1d',3.4,.5,.22],['#f0d2b0',1.6,.75,.18],['#8a3b1d',4.8,.25,.2]]:[['#3cb371',.5,.4,.32],['#3cb371',2.6,.55,.28],['#3cb371',4.4,.3,.25],['#fff',1.5,.85,.15]];
+  g.fillStyle=i?'#d9653b':'#2f6fed';g.fillRect(-R,-R,2*R,2*R);sp.forEach(s=>{g.fillStyle=s[0];g.beginPath();g.arc(Math.cos(s[1])*s[2]*R,Math.sin(s[1])*s[2]*R,s[3]*R,0,7);g.fill()});}
+ else if(st==='sports'){g.fillStyle=i?'#d4e157':'#e8863a';g.fillRect(-R,-R,2*R,2*R);g.strokeStyle=i?'#fff':'#2b1a10';g.lineWidth=Math.max(2,R*.08);
+  if(!i){g.beginPath();g.moveTo(-R,0);g.lineTo(R,0);g.moveTo(0,-R);g.lineTo(0,R);g.stroke();}
+  g.beginPath();g.arc(-1.35*R,0,.95*R,-.9,.9);g.stroke();g.beginPath();g.arc(1.35*R,0,.95*R,Math.PI-.9,Math.PI+.9);g.stroke();}
+ else{g.fillStyle='#ffd84d';g.fillRect(-R,-R,2*R,2*R);g.fillStyle='#333';[-1,1].forEach(k=>{g.beginPath();g.arc(k*.32*R,-.25*R,.1*R,0,7);g.fill()});g.strokeStyle='#333';g.lineWidth=Math.max(2,R*.08);g.lineCap='round';g.beginPath();g.arc(0,.05*R,.5*R,.2*Math.PI,.8*Math.PI);g.stroke();}
+ g.restore();
+ const gr=g.createRadialGradient(x-.35*R,y-.35*R,R*.1,x,y,R);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(.6,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.25)');
+ g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill();
+ g.strokeStyle=C;g.lineWidth=3;g.beginPath();g.arc(x,y,R-1.5,0,7);g.stroke();
+}
+let hist=[],snaps=[],cur=0,tpush=false,gm=null;
+function rec(){const p={t};let px=0,py=0,ke=0;
+ B.forEach((b,i)=>{const n=i+1,k=.5*b.m*(b.vx*b.vx+b.vy*b.vy)+.5*b.I*b.w*b.w;
+  p['x'+n]=b.x;p['y'+n]=CY-b.y;p['vx'+n]=b.vx;p['vy'+n]=-b.vy;p['sp'+n]=Math.hypot(b.vx,b.vy);
+  p['px'+n]=b.m*b.vx;p['py'+n]=-b.m*b.vy;p['ke'+n]=k;p['w'+n]=-b.w;px+=b.m*b.vx;py-=b.m*b.vy;ke+=k});
+ p.pxT=px;p.pyT=py;p.keT=ke;hist.push(p);snaps.push({t,fr,tp:tpush,J,b:B.map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,w:b.w,th:b.th}))});if(hist.length>6000){hist.shift();snaps.shift()}cur=hist.length-1}
+const pq=(k,l,u,nn)=>({l,u,nn,per:1,g:(p,n)=>p[k+n]}),
+Q=[{l:'Time',u:'s',g:p=>p.t,t:1,nn:1},pq('x','Position x','m'),pq('y','Position y (up +)','m'),pq('vx','Velocity vₓ','m/s'),pq('vy','Velocity v_y','m/s'),pq('sp','Speed','m/s',1),
+ pq('px','Momentum pₓ','kg·m/s'),pq('py','Momentum p_y','kg·m/s'),pq('ke','Kinetic energy','J',1),pq('w','Spin ω (CCW +)','rad/s'),
+ {l:'Total momentum Σpₓ',u:'kg·m/s',g:p=>p.pxT},{l:'Total momentum Σp_y',u:'kg·m/s',g:p=>p.pyT},{l:'Total kinetic energy ΣKE',u:'J',g:p=>p.keT,nn:1}];
+function gdraw(){
+ if(!$('gtog').checked)return;
+ const css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue(n).trim(),
+  AX=Q[$('gx').value],AY=Q[$('gy').value],c=$('gc'),h=c.getContext('2d'),w=c.width,ht=c.height,L=60,Rm=20,Tp=52,Bt=44,pw=w-L-Rm,ph=ht-Tp-Bt,
+  ser=AX.per||AY.per?B.map((b,i)=>({n:''+(i+1),lb:'Ball '+(i+1),c:b.c})):[{n:'1',lb:'System',c:'--muted'}],
+  fx=(p,s)=>AX.g(p,s.n),fy=(p,s)=>AY.g(p,s.n);
+ h.clearRect(0,0,w,ht);
+ const rng=(a,f)=>{let lo=Infinity,hi=-Infinity;hist.forEach(p=>ser.forEach(s=>{const v=f(p,s);if(v<lo)lo=v;if(v>hi)hi=v}));
+  if(!isFinite(lo)){lo=0;hi=1}
+  if(a.t)return[0,Math.max(2,hi)];
+  if(a.nn)lo=Math.min(lo,0);
+  if(hi-lo<1){if(a.nn)hi=lo+1;else{const m=(hi+lo)/2;lo=m-.5;hi=m+.5}}
+  const pad=(hi-lo)*.1;hi+=pad;if(!a.nn)lo-=pad;return[lo,hi]},
+ [xl,xh]=rng(AX,fx),[yl,yh]=rng(AY,fy),PX=v=>L+(v-xl)/(xh-xl)*pw,PY=v=>Tp+(yh-v)/(yh-yl)*ph,dc=r=>r>40?0:r>=4?1:2;
+ h.fillStyle=col('--bg');h.beginPath();h.roundRect?h.roundRect(L,Tp,pw,ph,10):h.rect(L,Tp,pw,ph);h.fill();
+ h.font='12px system-ui';h.fillStyle=col('--muted');h.strokeStyle=col('--line');h.lineWidth=1;
+ h.textAlign='right';h.textBaseline='middle';
+ for(let k=0;k<=4;k++){const v=yl+(yh-yl)*k/4,y=PY(v);h.beginPath();h.moveTo(L,y);h.lineTo(L+pw,y);h.stroke();h.fillText(v.toFixed(dc(yh-yl)),L-8,y)}
+ h.textAlign='center';h.textBaseline='top';
+ for(let k=0;k<=4;k++){const v=xl+(xh-xl)*k/4,x=PX(v);h.beginPath();h.moveTo(x,Tp);h.lineTo(x,Tp+ph);h.stroke();h.fillText(v.toFixed(dc(xh-xl)),x,Tp+ph+8)}
+ h.fillText(AX.l+' ('+AX.u+')',L+pw/2,ht-16);
+ h.strokeStyle=col('--muted');h.lineWidth=1.4;
+ if(yl<0&&yh>0){h.beginPath();h.moveTo(L,PY(0));h.lineTo(L+pw,PY(0));h.stroke()}
+ if(xl<0&&xh>0){h.beginPath();h.moveTo(PX(0),Tp);h.lineTo(PX(0),Tp+ph);h.stroke()}
+ h.fillStyle=col('--fg');h.font='bold 14px system-ui';h.textAlign='left';h.textBaseline='top';h.fillText(AY.l+' ('+AY.u+')  vs.  '+AX.l,L,6);
+ h.save();h.beginPath();h.rect(L,Tp,pw,ph);h.clip();h.lineJoin='round';h.lineCap='round';
+ ser.forEach(s=>{h.strokeStyle=col(s.c);h.lineWidth=2.5;h.beginPath();hist.forEach((p,n)=>{const x=PX(fx(p,s)),y=PY(fy(p,s));n?h.lineTo(x,y):h.moveTo(x,y)});h.stroke()});
+ h.restore();
+ const last=hist[cur]||hist[hist.length-1];
+ if(last&&AX.t&&cur<hist.length-1){h.strokeStyle=col('--c1');h.globalAlpha=.8;h.lineWidth=1.5;h.setLineDash([4,3]);h.beginPath();h.moveTo(PX(last.t),Tp);h.lineTo(PX(last.t),Tp+ph);h.stroke();h.setLineDash([]);h.globalAlpha=1}
+ if(last)ser.forEach(s=>{h.fillStyle=col(s.c);h.strokeStyle=col('--panel');h.lineWidth=2;h.beginPath();h.arc(PX(fx(last,s)),PY(fy(last,s)),5,0,7);h.fill();h.stroke()});
+ let lx=L;h.font='12px system-ui';h.textAlign='left';h.textBaseline='middle';
+ ser.forEach(s=>{h.strokeStyle=col(s.c);h.lineWidth=2.5;h.beginPath();h.moveTo(lx,34);h.lineTo(lx+22,34);h.stroke();h.fillStyle=col('--muted');h.fillText(s.lb,lx+28,34);lx+=28+h.measureText(s.lb).width+18});
+ gm={L,pw,xl,xh,xt:AX.t,pts:p=>ser.map(s=>[PX(fx(p,s)),PY(fy(p,s))])};
+}
+function arrow(x,y,vx,vy,col){const k=14,L=Math.hypot(vx,vy)*k;if(L<2)return;
+ const ex=x+vx*k,ey=y+vy*k,a=Math.atan2(vy,vx);g.strokeStyle=g.fillStyle=col;g.lineWidth=2.5;
+ g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();g.beginPath();g.moveTo(ex,ey);
+ g.lineTo(ex-9*Math.cos(a-.4),ey-9*Math.sin(a-.4));g.lineTo(ex-9*Math.cos(a+.4),ey-9*Math.sin(a+.4));g.fill();}
+function draw(){
+ const css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue(n).trim();
+ g.clearRect(0,0,W,H);
+ if($('mode').value==='1'){g.strokeStyle=col('--line');g.lineWidth=2;g.beginPath();g.moveTo(0,CY*S+0);g.lineTo(W,CY*S);g.stroke();}
+ if($('trail').checked)trails.forEach((tr,i)=>{g.fillStyle=col(B[i].c);g.globalAlpha=.35;tr.forEach(p=>{g.beginPath();g.arc(p[0]*S,p[1]*S,2,0,7);g.fill()});g.globalAlpha=1});
+ B.forEach((b,i)=>{const x=b.x*S,y=b.y*S,R=b.r*S,c=Math.cos(b.th),s=Math.sin(b.th);
+  skin(i,b,x,y,R);if($('skin').value==='classic'){
+  // rotation mark: radius line with a dot near the rim
+  g.strokeStyle='#fff';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x+R*c,y+R*s);g.stroke();g.lineCap='butt';
+  g.fillStyle='#fff';g.strokeStyle=col('--fg');g.lineWidth=1.5;g.beginPath();g.arc(x+.78*R*c,y+.78*R*s,4.5,0,7);g.fill();g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(x,y,2.5,0,7);g.fill();}
+  g.fillStyle=col('--fg');g.font='bold 12px system-ui';g.textAlign='center';g.textBaseline='middle';
+  g.fillText((i+1)+' · '+b.m+' kg · ω '+f(-b.w,1)+' rad/s',x,y+R+14);
+  arrow(x,y,b.vx,b.vy,col(b.c));});
+ const M=B[0].m+B[1].m,cx=(B[0].m*B[0].x+B[1].m*B[1].x)/M*S,cy=(B[0].m*B[0].y+B[1].m*B[1].y)/M*S;
+ g.strokeStyle=col('--cm');g.lineWidth=2;g.beginPath();g.moveTo(cx-6,cy-6);g.lineTo(cx+6,cy+6);g.moveTo(cx+6,cy-6);g.lineTo(cx-6,cy+6);g.stroke();
+ g.fillStyle=col('--muted');g.font='12px system-ui';g.textAlign='left';g.textBaseline='alphabetic';g.fillText('t = '+t.toFixed(2)+' s   ✕ center of mass',8,H-8);
+}
+const f=(x,n=2)=>(Math.abs(x)<1e-9?0:x).toFixed(n);
+function table(){
+ const a=init,c=stats(),lost=a.ke-c.ke;
+ const r=(l,x,y)=>`<tr><td>${l}</td><td>${x}</td><td>${y}</td></tr>`,h=l=>`<tr class="h"><th colspan="3">${l}</th></tr>`;
+ const vec=(o,i)=>f(o.q[i].px)+', '+f(o.q[i].py),mag=(o,i)=>f(Math.hypot(o.q[i].px,o.q[i].py)),
+  both=(k,n=2)=>[f(a.q[k].S,n),f(c.q[k].S,n)];
+ $('tb').innerHTML=`<tr><th></th><th>Initial <span class="ex">(before the crash)</span></th><th>${cur>=hist.length-1?'Now <span class="ex">(live)</span>':'Frame '+cur+' <span class="ex">(t = '+t.toFixed(3)+' s)</span>'}</th></tr>`+
+ h('Linear momentum (kg·m/s) <span class="ex">(how much “motion” an object has: its mass × its velocity, with a direction)</span>')+
+ r('p₁ = (pₓ, p_y) <span class="ex">(ball 1’s motion; first number = left/right, second = up/down)</span>',vec(a,0),vec(c,0))+r('|p₁| <span class="ex">(how big ball 1’s motion is, ignoring direction)</span>',mag(a,0),mag(c,0))+
+ r('p₂ = (pₓ, p_y) <span class="ex">(ball 2’s motion; first number = left/right, second = up/down)</span>',vec(a,1),vec(c,1))+r('|p₂| <span class="ex">(how big ball 2’s motion is, ignoring direction)</span>',mag(a,1),mag(c,1))+
+ r('Σp = (pₓ, p_y) <span class="ex">(both balls added together; stays the same through a collision)</span>',f(a.px)+', '+f(a.py),f(c.px)+', '+f(c.py))+
+ h('Angular momentum about CM (kg·m²/s, CCW +) <span class="ex">(the “spinning motion” of the system. CM = center of mass, the balance point of the two balls; CCW = counter-clockwise)</span>')+
+ r('ω₁ (rad/s) <span class="ex">(how fast ball 1 spins; positive = counter-clockwise)</span>',f(a.q[0].w),f(c.q[0].w))+r('ω₂ (rad/s) <span class="ex">(how fast ball 2 spins; positive = counter-clockwise)</span>',f(a.q[1].w),f(c.q[1].w))+
+ r('Spin I₁ω₁ <span class="ex">(ball 1 spinning around its own center)</span>',...both(0))+r('Spin I₂ω₂ <span class="ex">(ball 2 spinning around its own center)</span>',...both(1))+
+ r('Orbital L₁ <span class="ex">(ball 1 swinging around the center of mass, like a planet circling the sun)</span>',f(a.q[0].Lo),f(c.q[0].Lo))+r('Orbital L₂ <span class="ex">(ball 2 swinging around the center of mass)</span>',f(a.q[1].Lo),f(c.q[1].Lo))+
+ r('Total L <span class="ex">(all spinning motion added up; stays the same through a collision)</span>',f(a.L),f(c.L))+
+ h('Energy and motion <span class="ex">(energy is the ability to make things change; moving and spinning objects have it)</span>')+
+ r('KE total (J) <span class="ex">(kinetic energy: energy from moving plus spinning, measured in joules)</span>',f(a.ke),f(c.ke))+r('of which rotational (J) <span class="ex">(the part of that energy that comes from spinning)</span>',f(a.kr),f(c.kr))+
+ r('KE lost (J) <span class="ex">(energy turned into heat, sound, or dents during the crash, and its % of the starting energy)</span>','0.00',f(lost)+' ('+f(a.ke?lost/a.ke*100:0,1)+'%)')+
+ r('Ball 1: speed, angle <span class="ex">(how fast it moves and in which direction; 0° = right, 90° = up)</span>',f(a.q[0].sp)+' m/s, '+f(a.q[0].an,0)+'°',f(c.q[0].sp)+' m/s, '+f(c.q[0].an,0)+'°')+
+ r('Ball 2: speed, angle <span class="ex">(how fast it moves and in which direction; 0° = right, 90° = up)</span>',f(a.q[1].sp)+' m/s, '+f(a.q[1].an,0)+'°',f(c.q[1].sp)+' m/s, '+f(c.q[1].an,0)+'°');
+ gdraw();updScrub();$('imp').textContent=J?`Impulse on ball 2: J = (${f(J.x)}, ${f(J.y)}) N·s [normal Jₙ = ${f(J.jn)}, friction Jₜ = ${f(J.jt)}]; ball 1 receives −J.`:'Impulse: no collision yet.';
+}
+function loop(){if(playing){step();rec();draw();table();}requestAnimationFrame(loop)}
+defs.forEach(d=>$(d[0]).addEventListener('input',()=>{playing=false;$('play').textContent='▶ Play';setup()}));
+$('mode').onchange=()=>{document.body.classList.toggle('is2d',$('mode').value==='2');playing=false;$('play').textContent='▶ Play';setup()};
+$('trail').onchange=draw;$('skin').onchange=draw;$('gtog').onchange=()=>{$('gbox').style.display=$('gtog').checked?'':'none';gdraw()};
+$('play').onclick=()=>{if(!playing&&cur<hist.length-1){hist.length=snaps.length=cur+1}if(!playing&&B.every(b=>b.x<-2||b.x>22))setup();playing=!playing;$('play').textContent=playing?'⏸ Pause':'▶ Play'};
+$('reset').onclick=()=>{playing=false;$('play').textContent='▶ Play';setup()};
+$('elastic').onclick=()=>{$('e').value=1;setup()};$('inel').onclick=()=>{$('e').value=0;setup()};
+$('resetP').onclick=()=>{defs.forEach(d=>{$(d[0]).value=d[5]});playing=false;$('play').textContent='▶ Play';setup()};
+function gnote(){$('gnote').textContent='Pick any quantity for each axis. Blue = ball 1, orange = ball 2, gray = the whole system. Try Position x vs. Position y for each ball’s path, or Momentum vs. Velocity to see mass.'}
+$('gx').innerHTML=$('gy').innerHTML=Q.map((q,i)=>`<option value="${i}">${q.l} (${q.u})</option>`).join('');$('gx').value=0;$('gy').value=1;
+$('gx').onchange=$('gy').onchange=gdraw;
+$('gswap').onclick=()=>{const a=$('gx').value;$('gx').value=$('gy').value;$('gy').value=a;gdraw()};
+// ---- frame-by-frame playback ----
+const off=()=>B.every(b=>b.x<-2||b.x>22||b.y<-2||b.y>11);
+function pause(){playing=false;$('play').textContent='▶ Play'}
+function restore(i){const s=snaps[i];cur=i;B.forEach((b,k)=>Object.assign(b,s.b[k]));t=s.t;J=s.J;fr=s.fr;
+ trails=[[],[]];let c=0;for(let k=i;k>=0&&c<200;k--)if(snaps[k].tp){snaps[k].b.forEach((q,n)=>trails[n].push([q.x,q.y]));c++}trails.forEach(a=>a.reverse())}
+function goto(i){pause();restore(Math.max(0,Math.min(hist.length-1,i)));draw();table()}
+function stepBy(n){pause();let i=cur;
+ for(let k=0;k<Math.abs(n);k++){if(n<0){if(i>0)i--;else break}
+  else if(i<hist.length-1)i++;
+  else{restore(i);if(off())break;step();rec();i=cur}}
+ restore(i);draw();table()}
+function updScrub(){const n=hist.length-1,s=$('scrub');s.max=n;s.value=cur;
+ $('fr').textContent='frame '+cur+' / '+n+' · t = '+t.toFixed(3)+' s';$('fdt').textContent=(val('ts')/60).toFixed(4)+' s';
+ $('fstart').disabled=$('fprev').disabled=cur<=0;$('fend').disabled=cur>=n;$('fnext').disabled=cur>=n&&off()}
+$('fprev').onclick=()=>stepBy(-1);$('fnext').onclick=()=>stepBy(1);$('fstart').onclick=()=>goto(0);$('fend').onclick=()=>goto(hist.length-1);
+$('scrub').oninput=e=>goto(+e.target.value);
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input[type=range],select'))return;
+ const k=e.key.toLowerCase(),s=e.shiftKey?10:1;
+ if(k==='arrowleft')stepBy(-s);else if(k==='arrowright')stepBy(s);else if(k==='home')goto(0);else if(k==='end')goto(hist.length-1);
+ else if(k==='p')$('play').click();else if(k==='r')$('reset').click();else return;
+ e.preventDefault()});
+{const gc=$('gc');let dn=false;gc.style.cursor='crosshair';gc.style.touchAction='pan-y';
+ const pick=e=>{if(!gm||!hist.length)return;const r=gc.getBoundingClientRect(),mx=(e.clientX-r.left)*gc.width/r.width,my=(e.clientY-r.top)*gc.height/r.height;let best=0;
+  if(gm.xt){const tm=gm.xl+(mx-gm.L)/gm.pw*(gm.xh-gm.xl);let lo=0,hi=hist.length-1;while(lo<hi){const m=(lo+hi)>>1;if(hist[m].t<tm)lo=m+1;else hi=m}
+   if(lo>0&&Math.abs(hist[lo-1].t-tm)<Math.abs(hist[lo].t-tm))lo--;best=lo}
+  else{let bd=Infinity;hist.forEach((p,i)=>gm.pts(p).forEach(q=>{const d=(q[0]-mx)**2+(q[1]-my)**2;if(d<bd){bd=d;best=i}}))}
+  goto(best)};
+ gc.addEventListener('pointerdown',e=>{dn=true;gc.setPointerCapture(e.pointerId);pick(e)});
+ gc.addEventListener('pointermove',e=>{if(dn)pick(e)});
+ ['pointerup','pointercancel'].forEach(n=>gc.addEventListener(n,()=>dn=false))}
+gnote();
+setup();loop();
+</script>
+</body></html>

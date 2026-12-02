@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpongeBob &amp; Patrick Collision Lab</title>
+    <script src="SpongeBob%20&amp;%20Patrick%20Collision%20Lab_files/3.4_vfVi.17"></script>
+    <script src="SpongeBob%20&amp;%20Patrick%20Collision%20Lab_files/p5.min_vfVi.js"></script>
+    <link href="SpongeBob%20&amp;%20Patrick%20Collision%20Lab_files/css2_vfVi.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b132b;
+            color: #f4f4f9;
+            overflow: hidden;
+            user-select: none;
+        }
+        .font-cartoon {
+            font-family: 'Fredoka One', cursive;
+        }
+        /* Custom scrollbar for control panel */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 3px;
+        }
+        input[type=range] {
+            accent-color: #f59e0b;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.relative{position:relative}.z-10{z-index:10}.-mt-1{margin-top:-0.25rem}.mt-1{margin-top:0.25rem}.mt-auto{margin-top:auto}.mb-1\.5{margin-bottom:0.375rem}.flex{display:flex}.grid{display:grid}.h-full{height:100%}.h-screen{height:100vh}.min-h-0{min-height:0px}.w-14{width:3.5rem}.w-28{width:7rem}.w-9{width:2.25rem}.w-full{width:100%}.w-screen{width:100vw}.min-w-0{min-width:0px}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.gap-x-4{column-gap:1rem}.gap-y-1{row-gap:0.25rem}.gap-x-3{column-gap:0.75rem}.gap-y-1\.5{row-gap:0.375rem}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-pink-500\/30{border-color:rgb(236 72 153 / 0.3)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/50{border-color:rgb(51 65 85 / 0.5)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-yellow-500\/30{border-color:rgb(234 179 8 / 0.3)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-cyan-950\/20{background-color:rgb(8 51 68 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-pink-950\/20{background-color:rgb(80 7 36 / 0.2)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-rose-950\/30{background-color:rgb(76 5 25 / 0.3)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800\/60{background-color:rgb(30 41 59 / 0.6)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-yellow-950\/20{background-color:rgb(66 32 6 / 0.2)}.bg-yellow-950\/30{background-color:rgb(66 32 6 / 0.3)}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.pb-2{padding-bottom:0.5rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[12px\]{font-size:12px}.text-\[9px\]{font-size:9px}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wider{letter-spacing:0.05em}.tracking-wide{letter-spacing:0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-pink-200\/70{color:rgb(251 207 232 / 0.7)}.text-pink-400{--tw-text-opacity:1;color:rgb(244 114 182 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-200\/70{color:rgb(254 240 138 / 0.7)}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-pink-200{--tw-text-opacity:1;color:rgb(251 207 232 / var(--tw-text-opacity, 1))}.text-yellow-200{--tw-text-opacity:1;color:rgb(254 240 138 / var(--tw-text-opacity, 1))}.accent-amber-500{accent-color:#f59e0b}.accent-cyan-500{accent-color:#06b6d4}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}@media (min-width: 768px){.md\:w-80{width:20rem}.md\:flex-row{flex-direction:row}}@media (min-width: 1280px){.xl\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<body class="flex flex-col md:flex-row h-screen w-screen overflow-hidden bg-slate-950">
+
+    <!-- Control Sidebar -->
+    <div id="sidebar" class="w-full md:w-80 bg-slate-900/90 backdrop-blur border-r border-slate-800 p-4 flex flex-col gap-4 overflow-y-auto z-10 text-xs shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+            <h1 class="text-xl font-cartoon text-amber-400 tracking-wider flex items-center gap-2">
+                🧽 Bikini Bottom Lab ⭐️
+            </h1>
+        </div>
+
+        <!-- Simulation Controls -->
+        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 flex flex-col gap-2">
+            <h2 class="font-cartoon text-sm text-cyan-400">Environment Controls</h2>
+            
+            <div class="flex justify-between items-center">
+                <span>Restitution (e): <strong id="val-e" class="text-amber-300">0.85</strong></span>
+                <input type="range" id="slider-e" min="0" max="1" step="0.05" value="0.85" class="w-28">
+            </div>
+
+            <div class="flex justify-between items-center">
+                <span>Gravity ($g$): <strong id="val-gravity" class="text-amber-300">0.00</strong></span>
+                <input type="range" id="slider-gravity" min="0" max="0.5" step="0.02" value="0" class="w-28">
+            </div>
+
+            <div class="flex justify-between items-center">
+                <span>Air Resistance (c): <strong id="val-drag" class="text-amber-300">0.0000</strong></span>
+                <input type="range" id="slider-drag" min="0" max="0.01" step="0.0005" value="0" class="w-28">
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug -mt-1">Quadratic drag: F = c · (r/40) · v², opposing motion. Bigger characters feel more drag; heavier ones slow down less.</p>
+
+            <div class="grid grid-cols-2 gap-2 mt-1">
+                <button id="btn-mode" class="bg-indigo-600 hover:bg-indigo-500 font-semibold py-1 px-2 rounded-lg transition text-white text-center">
+                    2D Free Motion
+                </button>
+                <button id="btn-sound" class="bg-emerald-600 hover:bg-emerald-500 font-semibold py-1 px-2 rounded-lg transition text-white text-center">
+                    🔊 Sound: ON
+                </button>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
+                <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" id="chk-vectors" checked="checked" class="rounded accent-amber-500"> <span class="text-yellow-300">Velocity</span>
+                </label>
+                <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" id="chk-momentum" checked="checked" class="rounded accent-cyan-500"> <span class="text-cyan-300">Momentum</span>
+                </label>
+                <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" id="chk-trails" checked="checked" class="rounded accent-amber-500"> Trails
+                </label>
+            </div>
+        </div>
+
+        <!-- SpongeBob Properties -->
+        <div class="bg-yellow-950/30 p-3 rounded-xl border border-yellow-500/30 flex flex-col gap-2">
+            <h2 class="font-cartoon text-sm text-yellow-400 flex items-center justify-between">
+                <span>🧽 SpongeBob</span>
+                <span class="text-xs font-normal text-yellow-200/70" id="sb-mass-display">m = 10.0kg</span>
+            </h2>
+
+            <div class="flex justify-between items-center">
+                <span>Mass:</span>
+                <input type="range" id="sb-mass" min="1" max="50" step="1" value="10" class="w-28">10.0 kg
+            </div>
+            <div class="flex justify-between items-center">
+                <span>Scale/Radius:</span>
+                <input type="range" id="sb-radius" min="25" max="65" step="5" value="40" class="w-28">
+            </div>
+
+            <div class="flex flex-col gap-1.5 mt-1">
+                <div class="text-[10px] text-slate-400">Velocity (changes apply live, Reset restarts from these)</div>
+                <div class="flex items-center gap-2">
+                    <span class="w-9 text-slate-300">Vel X</span>
+                    <input type="range" id="sb-vx-slider" min="-40" max="40" step="0.5" value="6" class="flex-1">
+                    <input type="number" id="sb-vx" value="6" step="0.5" min="-100" max="100" class="w-14 bg-slate-900 border border-slate-700 px-1 py-0.5 rounded text-white text-center">
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-9 text-slate-300">Vel Y</span>
+                    <input type="range" id="sb-vy-slider" min="-40" max="40" step="0.5" value="0" class="flex-1">
+                    <input type="number" id="sb-vy" value="0" step="0.5" min="-100" max="100" class="w-14 bg-slate-900 border border-slate-700 px-1 py-0.5 rounded text-white text-center">
+                </div>
+                <div class="grid grid-cols-3 gap-1">
+                    <button id="sb-faster" class="bg-slate-700 hover:bg-slate-600 rounded py-0.5 text-white font-semibold">2× Faster</button>
+                    <button id="sb-slower" class="bg-slate-700 hover:bg-slate-600 rounded py-0.5 text-white font-semibold">½ Speed</button>
+                    <button id="sb-flip" class="bg-slate-700 hover:bg-slate-600 rounded py-0.5 text-white font-semibold">⇆ Flip</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patrick Properties -->
+        <div class="bg-rose-950/30 p-3 rounded-xl border border-rose-500/30 flex flex-col gap-2">
+            <h2 class="font-cartoon text-sm text-pink-400 flex items-center justify-between">
+                <span>⭐️ Patrick Star</span>
+                <span class="text-xs font-normal text-pink-200/70" id="pat-mass-display">m = 15.0kg</span>
+            </h2>
+
+            <div class="flex justify-between items-center">
+                <span>Mass:</span>
+                <input type="range" id="pat-mass" min="1" max="50" step="1" value="15" class="w-28">15.0 kg
+            </div>
+            <div class="flex justify-between items-center">
+                <span>Scale/Radius:</span>
+                <input type="range" id="pat-radius" min="25" max="65" step="5" value="45" class="w-28">
+            </div>
+
+            <div class="flex flex-col gap-1.5 mt-1">
+                <div class="text-[10px] text-slate-400">Velocity (changes apply live, Reset restarts from these)</div>
+                <div class="flex items-center gap-2">
+                    <span class="w-9 text-slate-300">Vel X</span>
+                    <input type="range" id="pat-vx-slider" min="-40" max="40" step="0.5" value="-4" class="flex-1">
+                    <input type="number" id="pat-vx" value="-4" step="0.5" min="-100" max="100" class="w-14 bg-slate-900 border border-slate-700 px-1 py-0.5 rounded text-white text-center">
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-9 text-slate-300">Vel Y</span>
+                    <input type="range" id="pat-vy-slider" min="-40" max="40" step="0.5" value="0" class="flex-1">
+                    <input type="number" id="pat-vy" value="0" step="0.5" min="-100" max="100" class="w-14 bg-slate-900 border border-slate-700 px-1 py-0.5 rounded text-white text-center">
+                </div>
+                <div class="grid grid-cols-3 gap-1">
+                    <button id="pat-faster" class="bg-slate-700 hover:bg-slate-600 rounded py-0.5 text-white font-semibold">2× Faster</button>
+                    <button id="pat-slower" class="bg-slate-700 hover:bg-slate-600 rounded py-0.5 text-white font-semibold">½ Speed</button>
+                    <button id="pat-flip" class="bg-slate-700 hover:bg-slate-600 rounded py-0.5 text-white font-semibold">⇆ Flip</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-2 gap-2 mt-auto">
+            <button id="btn-pause" class="bg-amber-600 hover:bg-amber-500 font-cartoon py-2 rounded-xl text-white transition shadow-lg text-sm">
+                ⏸ Pause
+            </button>
+            <button id="btn-reset" class="bg-rose-600 hover:bg-rose-500 font-cartoon py-2 rounded-xl text-white transition shadow-lg text-sm">
+                🔄 Reset / Apply
+            </button>
+        </div>
+    </div>
+
+    <!-- Canvas + Data Dock -->
+    <div class="flex-1 min-w-0 h-full bg-slate-950 overflow-hidden flex flex-col">
+        <div id="canvas-container" class="flex-1 min-h-0 w-full relative overflow-hidden"><canvas id="defaultCanvas0" class="p5Canvas" style="width: 1114px; height: 1082px;" width="2228" height="2164"></canvas></div>
+
+        <div id="data-dock" class="bg-slate-900/95 border-t border-slate-800 p-2 grid grid-cols-1 xl:grid-cols-3 gap-2 overflow-y-auto" style="max-height:46vh">
+            <div id="card-sb" class="rounded-xl border border-yellow-500/30 bg-yellow-950/20 p-2">
+                <h3 class="font-cartoon text-sm text-yellow-400 mb-1.5">🧽 SpongeBob</h3>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Mass</span>
+                    <strong id="sb-mass" class="text-[12px] font-mono text-yellow-200">-</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Position (x, y)</span>
+                    <strong id="sb-pos" class="text-[12px] font-mono text-yellow-200">205, 541</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Velocity (vx, vy)</span>
+                    <strong id="sb-vel" class="text-[12px] font-mono text-yellow-200">-2.66, 0.00</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Speed</span>
+                    <strong id="sb-speed" class="text-[12px] font-mono text-yellow-200">2.66 m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Heading</span>
+                    <strong id="sb-heading" class="text-[12px] font-mono text-yellow-200">-180°</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Momentum (px, py)</span>
+                    <strong id="sb-p" class="text-[12px] font-mono text-yellow-200">-26.6, 0.0</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Momentum |p|</span>
+                    <strong id="sb-pmag" class="text-[12px] font-mono text-yellow-200">26.6 kg·m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Share of momentum</span>
+                    <strong id="sb-pshare" class="text-[12px] font-mono text-yellow-200">50%</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Kinetic energy</span>
+                    <strong id="sb-ke" class="text-[12px] font-mono text-yellow-200">35.4 J</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Share of KE</span>
+                    <strong id="sb-keshare" class="text-[12px] font-mono text-yellow-200">60%</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Air resistance force</span>
+                    <strong id="sb-dragF" class="text-[12px] font-mono text-yellow-200">0.00 N</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Drag deceleration</span>
+                    <strong id="sb-dragA" class="text-[12px] font-mono text-yellow-200">0.000 m/s²</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Energy lost to air</span>
+                    <strong id="sb-dragE" class="text-[12px] font-mono text-yellow-200">0.0 J</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Last hit Δp (x, y)</span>
+                    <strong id="sb-dp" class="text-[12px] font-mono text-yellow-200">-57.9, 0.0</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Last hit |Δp|</span>
+                    <strong id="sb-dpmag" class="text-[12px] font-mono text-yellow-200">57.9 kg·m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Wall bounces</span>
+                    <strong id="sb-walls" class="text-[12px] font-mono text-yellow-200">2</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Distance travelled</span>
+                    <strong id="sb-dist" class="text-[12px] font-mono text-yellow-200">2930 m</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Peak speed</span>
+                    <strong id="sb-peak" class="text-[12px] font-mono text-yellow-200">6.00 m/s</strong>
+                </div></div></div>
+            <div id="card-sys" class="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-2">
+                <h3 class="font-cartoon text-sm text-cyan-400 mb-1.5">📊 System</h3>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Total momentum (Px, Py)</span>
+                    <strong id="sys-P" class="text-[12px] font-mono text-cyan-200">0.0, 0.0</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Total |P|</span>
+                    <strong id="sys-Pmag" class="text-[12px] font-mono text-cyan-200">0.0 kg·m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Initial |P|</span>
+                    <strong id="sys-P0" class="text-[12px] font-mono text-cyan-200">0.0 kg·m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Total kinetic energy</span>
+                    <strong id="sys-KE" class="text-[12px] font-mono text-cyan-200">59.1 J</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">KE lost in collisions</span>
+                    <strong id="sys-keCol" class="text-[12px] font-mono text-cyan-200">149.4 J</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">KE lost to air</span>
+                    <strong id="sys-keAir" class="text-[12px] font-mono text-cyan-200">0.0 J</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Relative speed</span>
+                    <strong id="sys-rel" class="text-[12px] font-mono text-cyan-200">4.44 m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Closing speed</span>
+                    <strong id="sys-close" class="text-[12px] font-mono text-cyan-200">-4.44 m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Gap between edges</span>
+                    <strong id="sys-gap" class="text-[12px] font-mono text-cyan-200">617 m</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Collisions</span>
+                    <strong id="sys-hits" class="text-[12px] font-mono text-cyan-200">3</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Elapsed time</span>
+                    <strong id="sys-time" class="text-[12px] font-mono text-cyan-200">12.8 s</strong>
+                </div></div></div>
+            <div id="card-pat" class="rounded-xl border border-pink-500/30 bg-pink-950/20 p-2">
+                <h3 class="font-cartoon text-sm text-pink-400 mb-1.5">⭐️ Patrick</h3>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Mass</span>
+                    <strong id="pat-mass" class="text-[12px] font-mono text-pink-200">-</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Position (x, y)</span>
+                    <strong id="pat-pos" class="text-[12px] font-mono text-pink-200">907, 541</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Velocity (vx, vy)</span>
+                    <strong id="pat-vel" class="text-[12px] font-mono text-pink-200">1.77, 0.00</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Speed</span>
+                    <strong id="pat-speed" class="text-[12px] font-mono text-pink-200">1.77 m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Heading</span>
+                    <strong id="pat-heading" class="text-[12px] font-mono text-pink-200">0°</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Momentum (px, py)</span>
+                    <strong id="pat-p" class="text-[12px] font-mono text-pink-200">26.6, 0.0</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Momentum |p|</span>
+                    <strong id="pat-pmag" class="text-[12px] font-mono text-pink-200">26.6 kg·m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Share of momentum</span>
+                    <strong id="pat-pshare" class="text-[12px] font-mono text-pink-200">50%</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Kinetic energy</span>
+                    <strong id="pat-ke" class="text-[12px] font-mono text-pink-200">23.6 J</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Share of KE</span>
+                    <strong id="pat-keshare" class="text-[12px] font-mono text-pink-200">40%</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Air resistance force</span>
+                    <strong id="pat-dragF" class="text-[12px] font-mono text-pink-200">0.00 N</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Drag deceleration</span>
+                    <strong id="pat-dragA" class="text-[12px] font-mono text-pink-200">0.000 m/s²</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Energy lost to air</span>
+                    <strong id="pat-dragE" class="text-[12px] font-mono text-pink-200">0.0 J</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Last hit Δp (x, y)</span>
+                    <strong id="pat-dp" class="text-[12px] font-mono text-pink-200">57.9, 0.0</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Last hit |Δp|</span>
+                    <strong id="pat-dpmag" class="text-[12px] font-mono text-pink-200">57.9 kg·m/s</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Wall bounces</span>
+                    <strong id="pat-walls" class="text-[12px] font-mono text-pink-200">2</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Distance travelled</span>
+                    <strong id="pat-dist" class="text-[12px] font-mono text-pink-200">1955 m</strong>
+                </div>
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">Peak speed</span>
+                    <strong id="pat-peak" class="text-[12px] font-mono text-pink-200">4.00 m/s</strong>
+                </div></div></div>
+        </div>
+    </div>
+
+    <script>
+        class AudioSynth {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            playBounce(impactVelocity) {
+                if (!this.enabled) return;
+                this.init();
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                // Map impact velocity to pitch/volume
+                const baseFreq = 180 + Math.min(impactVelocity * 15, 300);
+                const dur = 0.25;
+
+                osc.type = 'sine';
+                // Cartoon boing pitch slide up and down
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.2, now + dur * 0.4);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.8, now + dur);
+
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + dur);
+            }
+        }
+
+        const soundSynth = new AudioSynth();
+
+        class Character {
+            constructor(x, y, radius, mass, color, type) {
+                this.pos = createVector(x, y);
+                this.vel = createVector(0, 0);
+                this.radius = radius;
+                this.mass = mass;
+                this.color = color;
+                this.type = type; // 'spongebob' or 'patrick'
+                
+                this.squishX = 1;
+                this.squishY = 1;
+                this.collisionTimer = 0;
+                this.trail = [];
+
+                // Tracked data
+                this.dragAccel = 0;
+                this.dragForce = 0;
+                this.dragEnergy = 0;
+                this.lastDp = createVector(0, 0);
+                this.wallBounces = 0;
+                this.distance = 0;
+                this.peakSpeed = 0;
+            }
+
+            applyAirResistance(c, dt = 1) {
+                const speed = this.vel.mag();
+                if (c <= 0 || speed === 0) {
+                    this.dragAccel = 0;
+                    this.dragForce = 0;
+                    return;
+                }
+                // Quadratic drag: F = c * (r/40) * v^2, a = F / (m/10)
+                // (r/40 = cross-section factor, m/10 = reference mass of 10 kg)
+                const area = this.radius / 40;
+                let accel = (c * area * speed * speed * dt) / (this.mass / 10);
+                accel = Math.min(accel, speed); // drag can slow you to a stop, never reverse you
+                const newSpeed = speed - accel;
+
+                this.dragAccel = accel / dt;
+                this.dragForce = (accel / dt) * this.mass;
+                this.dragEnergy += 0.5 * this.mass * (speed * speed - newSpeed * newSpeed);
+                this.vel.setMag(newSpeed);
+            }
+
+            update(gravity, drag, is1D, canvasW, canvasH, dt = 1, final = true) {
+                // Apply Gravity
+                this.vel.y += gravity * dt;
+
+                // Apply Air Resistance
+                this.applyAirResistance(drag, dt);
+
+                // Update Position
+                this.pos.add(p5.Vector.mult(this.vel, dt));
+                this.distance += this.vel.mag() * dt;
+
+                // 1D Axis Constraint
+                if (is1D) {
+                    this.pos.y = canvasH / 2;
+                    this.vel.y = 0;
+                }
+
+                // Per-frame visuals (only on the last sub-step of a frame)
+                if (final) {
+                    // Update Squash & Stretch Decay
+                    this.squishX = lerp(this.squishX, 1, 0.15);
+                    this.squishY = lerp(this.squishY, 1, 0.15);
+
+                    if (this.collisionTimer > 0) {
+                        this.collisionTimer--;
+                    }
+
+                    // Update Trajectory Trail
+                    if (frameCount % 2 === 0) {
+                        this.trail.push(this.pos.copy());
+                        if (this.trail.length > 20) this.trail.shift();
+                    }
+                }
+
+                // Boundary Bounce
+                this.handleBoundaryCollisions(canvasW, canvasH, is1D);
+            }
+
+            handleBoundaryCollisions(w, h, is1D) {
+                const r = this.radius;
+                const restitution = parseFloat(document.getElementById('slider-e').value);
+
+                // Left & Right
+                if (this.pos.x - r < 0) {
+                    this.pos.x = r;
+                    this.vel.x *= -restitution;
+                    this.applySquish(0.6, 1.3);
+                    this.wallBounces++;
+                    soundSynth.playBounce(Math.abs(this.vel.x));
+                } else if (this.pos.x + r > w) {
+                    this.pos.x = w - r;
+                    this.vel.x *= -restitution;
+                    this.applySquish(0.6, 1.3);
+                    this.wallBounces++;
+                    soundSynth.playBounce(Math.abs(this.vel.x));
+                }
+
+                // Top & Bottom (Only if 2D)
+                if (!is1D) {
+                    if (this.pos.y - r < 0) {
+                        this.pos.y = r;
+                        this.vel.y *= -restitution;
+                        this.applySquish(1.3, 0.6);
+                        this.wallBounces++;
+                        soundSynth.playBounce(Math.abs(this.vel.y));
+                    } else if (this.pos.y + r > h) {
+                        this.pos.y = h - r;
+                        this.vel.y *= -restitution;
+                        this.applySquish(1.3, 0.6);
+                        this.wallBounces++;
+                        soundSynth.playBounce(Math.abs(this.vel.y));
+                    }
+                }
+            }
+
+            applySquish(sx, sy) {
+                this.squishX = sx;
+                this.squishY = sy;
+                this.collisionTimer = 18; // Frames to show shock face
+            }
+
+            drawTrail() {
+                if (!document.getElementById('chk-trails').checked) return;
+                noFill();
+                strokeWeight(2);
+                const col = this.type === 'spongebob' ? color(234, 179, 8, 100) : color(244, 114, 182, 100);
+                stroke(col);
+                beginShape();
+                for (let p of this.trail) {
+                    vertex(p.x, p.y);
+                }
+                endShape();
+            }
+
+            drawVelocityVector() {
+                if (!document.getElementById('chk-vectors').checked) return;
+                push();
+                translate(this.pos.x, this.pos.y);
+                stroke(255, 235, 59);
+                strokeWeight(2.5);
+                fill(255, 235, 59);
+                
+                let v = this.vel.copy().mult(5);
+                line(0, 0, v.x, v.y);
+
+                let angle = v.heading();
+                let arrowSize = 6;
+                translate(v.x, v.y);
+                rotate(angle);
+                triangle(0, 0, -arrowSize, -arrowSize / 2, -arrowSize, arrowSize / 2);
+                pop();
+            }
+
+            drawMomentumVector() {
+                if (!document.getElementById('chk-momentum').checked) return;
+                const p = this.vel.copy().mult(this.mass);
+                if (p.mag() < 0.01) return;
+
+                let v = p.copy().mult(0.5);
+                if (v.mag() > 220) v.setMag(220);
+                const off = createVector(-v.y, v.x).setMag(14); // offset so it doesn't overlap the velocity arrow
+
+                push();
+                translate(this.pos.x + off.x, this.pos.y + off.y);
+                stroke(34, 211, 238);
+                strokeWeight(3);
+                fill(34, 211, 238);
+                line(0, 0, v.x, v.y);
+
+                const tip = v.copy().setMag(v.mag() + 12);
+                noStroke();
+                textSize(12);
+                textAlign(CENTER, CENTER);
+                text('p', tip.x, tip.y);
+
+                translate(v.x, v.y);
+                rotate(v.heading());
+                triangle(0, 0, -8, -4, -8, 4);
+                pop();
+            }
+
+            draw() {
+                this.drawTrail();
+
+                push();
+                translate(this.pos.x, this.pos.y);
+                scale(this.squishX, this.squishY);
+
+                if (this.type === 'spongebob') {
+                    this.drawSpongebob();
+                } else {
+                    this.drawPatrick();
+                }
+
+                pop();
+
+                this.drawVelocityVector();
+                this.drawMomentumVector();
+            }
+
+            drawSpongebob() {
+                const r = this.radius;
+                const w = r * 1.6;
+                const h = r * 1.8;
+
+                // Shadow
+                noStroke();
+                fill(0, 0, 0, 40);
+                ellipse(0, h / 2 + 5, w * 0.8, 12);
+
+                // Body (Yellow Sponge)
+                stroke(180, 140, 0);
+                strokeWeight(2.5);
+                fill(255, 235, 59); // Bright yellow
+                rectMode(CENTER);
+                rect(0, 0, w, h, 12);
+
+                // Pores / Sponge spots
+                fill(210, 180, 20, 150);
+                noStroke();
+                ellipse(-w * 0.3, -h * 0.35, r * 0.25, r * 0.2);
+                ellipse(w * 0.28, -h * 0.25, r * 0.3, r * 0.25);
+                ellipse(-w * 0.25, h * 0.15, r * 0.2, r * 0.2);
+                ellipse(w * 0.32, h * 0.22, r * 0.22, r * 0.18);
+
+                // Shirt (White bottom)
+                fill(255);
+                stroke(200);
+                strokeWeight(1);
+                rect(0, h * 0.3, w, h * 0.2, 2);
+
+                // Pants (Brown bottom)
+                fill(120, 53, 15);
+                stroke(80, 30, 10);
+                rect(0, h * 0.42, w, h * 0.15, 2);
+
+                // Red Tie
+                fill(239, 68, 68);
+                noStroke();
+                triangle(0, h * 0.22, -w * 0.08, h * 0.38, w * 0.08, h * 0.38);
+                triangle(0, h * 0.45, -w * 0.08, h * 0.38, w * 0.08, h * 0.38);
+
+                // Eyes & Face Expression
+                const isShocked = this.collisionTimer > 0;
+                const eyeSize = r * 0.42;
+
+                // Left & Right Eyes
+                fill(255);
+                stroke(0);
+                strokeWeight(1.5);
+                ellipse(-w * 0.2, -h * 0.12, eyeSize, eyeSize);
+                ellipse(w * 0.2, -h * 0.12, eyeSize, eyeSize);
+
+                // Irises (Cyan) & Pupils
+                fill(56, 189, 248);
+                ellipse(-w * 0.2, -h * 0.12, eyeSize * 0.5, eyeSize * 0.5);
+                ellipse(w * 0.2, -h * 0.12, eyeSize * 0.5, eyeSize * 0.5);
+                fill(0);
+                ellipse(-w * 0.2, -h * 0.12, eyeSize * 0.25, eyeSize * 0.25);
+                ellipse(w * 0.2, -h * 0.12, eyeSize * 0.25, eyeSize * 0.25);
+
+                // Eyelashes
+                stroke(0);
+                strokeWeight(2);
+                for (let side of [-1, 1]) {
+                    const ex = side * w * 0.2;
+                    const ey = -h * 0.12 - eyeSize / 2;
+                    line(ex, ey, ex, ey - 5);
+                    line(ex - 4, ey + 1, ex - 6, ey - 4);
+                    line(ex + 4, ey + 1, ex + 6, ey - 4);
+                }
+
+                // Nose
+                noFill();
+                stroke(180, 140, 0);
+                strokeWeight(2);
+                arc(0, -h * 0.02, r * 0.25, r * 0.3, PI, TWO_PI);
+
+                // Mouth & Buck Teeth
+                stroke(0);
+                strokeWeight(2);
+                if (isShocked) {
+                    fill(180, 30, 30);
+                    ellipse(0, h * 0.12, w * 0.35, h * 0.2); // Surprised mouth O
+                } else {
+                    noFill();
+                    arc(0, h * 0.05, w * 0.5, h * 0.2, 0.1, PI - 0.1); // Happy Smile
+                    // Buck teeth
+                    fill(255);
+                    strokeWeight(1);
+                    rect(-w * 0.08, h * 0.15, w * 0.12, h * 0.1, 1);
+                    rect(w * 0.08, h * 0.15, w * 0.12, h * 0.1, 1);
+                }
+            }
+
+            drawPatrick() {
+                const r = this.radius;
+
+                // Shadow
+                noStroke();
+                fill(0, 0, 0, 40);
+                ellipse(0, r + 5, r * 1.6, 14);
+
+                // Starfish Body (Pink)
+                stroke(225, 100, 130);
+                strokeWeight(2.5);
+                fill(244, 114, 182); // Pink
+
+                // Draw 5-Point Star Body shape
+                beginShape();
+                for (let i = 0; i < 5; i++) {
+                    let angle = TWO_PI * i / 5 - HALF_PI;
+                    let x = cos(angle) * r * 1.25;
+                    let y = sin(angle) * r * 1.25;
+                    vertex(x, y);
+
+                    let innerAngle = angle + TWO_PI / 10;
+                    let ix = cos(innerAngle) * r * 0.65;
+                    let iy = sin(innerAngle) * r * 0.65;
+                    vertex(ix, iy);
+                }
+                endShape(CLOSE);
+
+                // Patrick's Green Shorts with Purple Flowers
+                fill(132, 204, 22); // Green shorts
+                stroke(74, 120, 10);
+                strokeWeight(1.5);
+                arc(0, r * 0.35, r * 1.3, r * 1.1, 0.1, PI - 0.1, CHORD);
+
+                // Purple Flower Patterns
+                fill(168, 85, 247);
+                noStroke();
+                ellipse(-r * 0.3, r * 0.5, 8, 8);
+                ellipse(r * 0.3, r * 0.55, 10, 8);
+
+                // Eyes & Face
+                const isShocked = this.collisionTimer > 0;
+                const eyeSize = r * 0.32;
+
+                // Oval eyes close together
+                fill(255);
+                stroke(0);
+                strokeWeight(1.5);
+                ellipse(-r * 0.12, -r * 0.25, eyeSize * 0.8, eyeSize);
+                ellipse(r * 0.12, -r * 0.25, eyeSize * 0.8, eyeSize);
+
+                // Pupils
+                fill(0);
+                ellipse(-r * 0.08, -r * 0.25, 4, 6);
+                ellipse(r * 0.08, -r * 0.25, 4, 6);
+
+                // Eyebrows (Z shaped derpy eyebrows)
+                stroke(0);
+                strokeWeight(2);
+                noFill();
+                line(-r * 0.25, -r * 0.45, -r * 0.1, -r * 0.42);
+                line(r * 0.1, -r * 0.42, r * 0.25, -r * 0.45);
+
+                // Mouth
+                if (isShocked) {
+                    fill(150, 20, 20);
+                    ellipse(0, 0, r * 0.35, r * 0.4); // Derp shock mouth
+                } else {
+                    noFill();
+                    strokeWeight(2);
+                    arc(0, -r * 0.05, r * 0.45, r * 0.3, 0.2, PI - 0.2); // Derpy smile
+                }
+            }
+        }
+
+        let spongebob, patrick;
+        let isPaused = false;
+        let is1DMode = false;
+        let collisionCount = 0;
+        let collisionEnergyLoss = 0;
+        let initialPMag = 0;
+        let simFrames = 0;
+
+        function setup() {
+            buildCards();
+            const container = document.getElementById('canvas-container');
+            const canvas = createCanvas(container.clientWidth, container.clientHeight);
+            canvas.parent('canvas-container');
+
+            resetSimulation();
+
+            // Window Resize listener
+            window.addEventListener('resize', () => {
+                resizeCanvas(container.clientWidth, container.clientHeight);
+            });
+
+            // Control Handlers
+            setupUIListeners();
+        }
+
+        function resetSimulation() {
+            const w = width;
+            const h = height;
+
+            const sbMass = parseFloat(document.getElementById('sb-mass').value);
+            const sbRad = parseFloat(document.getElementById('sb-radius').value);
+            const sbVx = parseFloat(document.getElementById('sb-vx').value);
+            const sbVy = parseFloat(document.getElementById('sb-vy').value);
+
+            const patMass = parseFloat(document.getElementById('pat-mass').value);
+            const patRad = parseFloat(document.getElementById('pat-radius').value);
+            const patVx = parseFloat(document.getElementById('pat-vx').value);
+            const patVy = parseFloat(document.getElementById('pat-vy').value);
+
+            const centerY = is1DMode ? h / 2 : h / 2;
+
+            spongebob = new Character(w * 0.25, centerY, sbRad, sbMass, '#eab308', 'spongebob');
+            spongebob.vel = createVector(sbVx, sbVy);
+
+            patrick = new Character(w * 0.75, centerY, patRad, patMass, '#f472b6', 'patrick');
+            patrick.vel = createVector(patVx, patVy);
+
+            collisionCount = 0;
+            collisionEnergyLoss = 0;
+            simFrames = 0;
+            initialPMag = p5.Vector.add(
+                p5.Vector.mult(spongebob.vel, spongebob.mass),
+                p5.Vector.mult(patrick.vel, patrick.mass)
+            ).mag();
+        }
+
+        function draw() {
+            background(15, 23, 42); // Dark oceanic background
+
+            // Draw 1D Constraint Track if enabled
+            if (is1DMode) {
+                stroke(51, 65, 85);
+                strokeWeight(4);
+                line(0, height / 2, width, height / 2);
+            }
+
+            // Read Physics Parameters
+            const gravity = parseFloat(document.getElementById('slider-gravity').value);
+            const drag = parseFloat(document.getElementById('slider-drag').value);
+
+            if (!isPaused) {
+                // Sub-step fast motion so characters can't tunnel through each other or the walls
+                const maxSpeed = Math.max(spongebob.vel.mag(), patrick.vel.mag());
+                const steps = constrain(Math.ceil(maxSpeed / 10), 1, 12);
+                const dt = 1 / steps;
+                for (let i = 0; i < steps; i++) {
+                    const last = i === steps - 1;
+                    spongebob.update(gravity, drag, is1DMode, width, height, dt, last);
+                    patrick.update(gravity, drag, is1DMode, width, height, dt, last);
+                    checkCharacterCollision();
+                }
+                simFrames++;
+            }
+
+            // Draw Characters
+            spongebob.draw();
+            patrick.draw();
+
+            // Update Analytics HUD
+            updateHUD();
+        }
+
+        function checkCharacterCollision() {
+            // Distance vector between centers
+            let diff = p5.Vector.sub(patrick.pos, spongebob.pos);
+            let dist = diff.mag();
+            let minDist = spongebob.radius + patrick.radius;
+
+            if (dist < minDist) {
+                // Normal vector along collision axis
+                let normal = diff.copy().normalize();
+
+                // Separate characters to prevent sticking
+                let overlap = minDist - dist;
+                let separation = normal.copy().mult(overlap / 2);
+                spongebob.pos.sub(separation);
+                patrick.pos.add(separation);
+
+                // Relative velocity
+                let relVel = p5.Vector.sub(spongebob.vel, patrick.vel);
+
+                // Velocity along normal
+                let velAlongNormal = p5.Vector.dot(relVel, normal);
+
+                // Do not resolve if velocities are separating
+                if (velAlongNormal > 0) {
+                    const e = parseFloat(document.getElementById('slider-e').value);
+                    const keBefore = 0.5 * spongebob.mass * spongebob.vel.magSq() + 0.5 * patrick.mass * patrick.vel.magSq();
+
+                    // Impulse scalar (m1 & m2 restitution equation)
+                    let impulseMag = (-(1 + e) * velAlongNormal) / (1 / spongebob.mass + 1 / patrick.mass);
+
+                    // Apply impulse to velocities
+                    let impulse = normal.copy().mult(impulseMag);
+                    spongebob.vel.add(p5.Vector.div(impulse, spongebob.mass));
+                    patrick.vel.sub(p5.Vector.div(impulse, patrick.mass));
+
+                    // Record the change in momentum each character experienced (equal and opposite)
+                    spongebob.lastDp = impulse.copy();
+                    patrick.lastDp = impulse.copy().mult(-1);
+
+                    const keAfter = 0.5 * spongebob.mass * spongebob.vel.magSq() + 0.5 * patrick.mass * patrick.vel.magSq();
+                    collisionEnergyLoss += Math.max(0, keBefore - keAfter);
+                    collisionCount++;
+
+                    // Trigger Squash & Stretch + Sound FX
+                    spongebob.applySquish(0.65, 1.35);
+                    patrick.applySquish(1.35, 0.65);
+                    soundSynth.playBounce(Math.abs(velAlongNormal));
+                }
+            }
+        }
+
+        // ---- Data dock ----
+        const CHAR_CELLS = [
+            ['mass', 'Mass'], ['pos', 'Position (x, y)'],
+            ['vel', 'Velocity (vx, vy)'], ['speed', 'Speed'],
+            ['heading', 'Heading'], ['p', 'Momentum (px, py)'],
+            ['pmag', 'Momentum |p|'], ['pshare', 'Share of momentum'],
+            ['ke', 'Kinetic energy'], ['keshare', 'Share of KE'],
+            ['dragF', 'Air resistance force'], ['dragA', 'Drag deceleration'],
+            ['dragE', 'Energy lost to air'], ['dp', 'Last hit \u0394p (x, y)'],
+            ['dpmag', 'Last hit |\u0394p|'], ['walls', 'Wall bounces'],
+            ['dist', 'Distance travelled'], ['peak', 'Peak speed']
+        ];
+        const SYS_CELLS = [
+            ['P', 'Total momentum (Px, Py)'], ['Pmag', 'Total |P|'],
+            ['P0', 'Initial |P|'], ['KE', 'Total kinetic energy'],
+            ['keCol', 'KE lost in collisions'], ['keAir', 'KE lost to air'],
+            ['rel', 'Relative speed'], ['close', 'Closing speed'],
+            ['gap', 'Gap between edges'], ['hits', 'Collisions'],
+            ['time', 'Elapsed time']
+        ];
+
+        function buildCard(id, title, titleClass, valClass, prefix, cells) {
+            const html = cells.map(([key, label]) => `
+                <div class="flex flex-col leading-tight">
+                    <span class="text-[9px] uppercase tracking-wide text-slate-400">${label}</span>
+                    <strong id="${prefix}-${key}" class="text-[12px] font-mono ${valClass}">-</strong>
+                </div>`).join('');
+            document.getElementById(id).innerHTML = `
+                <h3 class="font-cartoon text-sm ${titleClass} mb-1.5">${title}</h3>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">${html}</div>`;
+        }
+
+        function buildCards() {
+            buildCard('card-sb', '\u{1F9FD} SpongeBob', 'text-yellow-400', 'text-yellow-200', 'sb', CHAR_CELLS);
+            buildCard('card-pat', '\u2B50\uFE0F Patrick', 'text-pink-400', 'text-pink-200', 'pat', CHAR_CELLS);
+            buildCard('card-sys', '\u{1F4CA} System', 'text-cyan-400', 'text-cyan-200', 'sys', SYS_CELLS);
+        }
+
+        function setText(id, t) {
+            document.getElementById(id).innerText = t;
+        }
+
+        function fillCharacter(prefix, c, p, pTotalMag, keTotal) {
+            const speed = c.vel.mag();
+            const ke = 0.5 * c.mass * c.vel.magSq();
+            c.peakSpeed = Math.max(c.peakSpeed, speed);
+
+            setText(`${prefix}-mass`, `${c.mass.toFixed(1)} kg`);
+            setText(`${prefix}-pos`, `${c.pos.x.toFixed(0)}, ${c.pos.y.toFixed(0)}`);
+            setText(`${prefix}-vel`, `${c.vel.x.toFixed(2)}, ${c.vel.y.toFixed(2)}`);
+            setText(`${prefix}-speed`, `${speed.toFixed(2)} m/s`);
+            setText(`${prefix}-heading`, speed < 0.01 ? '-' : `${(Math.atan2(-c.vel.y, c.vel.x) * 180 / Math.PI).toFixed(0)}\u00B0`);
+            setText(`${prefix}-p`, `${p.x.toFixed(1)}, ${p.y.toFixed(1)}`);
+            setText(`${prefix}-pmag`, `${p.mag().toFixed(1)} kg\u00B7m/s`);
+            setText(`${prefix}-pshare`, pTotalMag > 0.001 ? `${(100 * p.mag() / pTotalMag).toFixed(0)}%` : '-');
+            setText(`${prefix}-ke`, `${ke.toFixed(1)} J`);
+            setText(`${prefix}-keshare`, keTotal > 0.001 ? `${(100 * ke / keTotal).toFixed(0)}%` : '-');
+            setText(`${prefix}-dragF`, `${c.dragForce.toFixed(2)} N`);
+            setText(`${prefix}-dragA`, `${c.dragAccel.toFixed(3)} m/s\u00B2`);
+            setText(`${prefix}-dragE`, `${c.dragEnergy.toFixed(1)} J`);
+            setText(`${prefix}-dp`, `${c.lastDp.x.toFixed(1)}, ${c.lastDp.y.toFixed(1)}`);
+            setText(`${prefix}-dpmag`, `${c.lastDp.mag().toFixed(1)} kg\u00B7m/s`);
+            setText(`${prefix}-walls`, c.wallBounces);
+            setText(`${prefix}-dist`, `${c.distance.toFixed(0)} m`);
+            setText(`${prefix}-peak`, `${c.peakSpeed.toFixed(2)} m/s`);
+        }
+
+        function updateHUD() {
+            // Individual momentum: p = m * v
+            const p1 = p5.Vector.mult(spongebob.vel, spongebob.mass);
+            const p2 = p5.Vector.mult(patrick.vel, patrick.mass);
+            const totalP = p5.Vector.add(p1, p2);
+            const pMagSum = p1.mag() + p2.mag();
+
+            const ke1 = 0.5 * spongebob.mass * spongebob.vel.magSq();
+            const ke2 = 0.5 * patrick.mass * patrick.vel.magSq();
+            const totalKE = ke1 + ke2;
+
+            fillCharacter('sb', spongebob, p1, pMagSum, totalKE);
+            fillCharacter('pat', patrick, p2, pMagSum, totalKE);
+
+            // System-level data
+            const rel = p5.Vector.sub(spongebob.vel, patrick.vel);
+            const diff = p5.Vector.sub(patrick.pos, spongebob.pos);
+            const dist = diff.mag();
+            const closing = dist > 0 ? p5.Vector.dot(rel, diff.copy().normalize()) : 0;
+            const gap = dist - (spongebob.radius + patrick.radius);
+
+            setText('sys-P', `${totalP.x.toFixed(1)}, ${totalP.y.toFixed(1)}`);
+            setText('sys-Pmag', `${totalP.mag().toFixed(1)} kg\u00B7m/s`);
+            setText('sys-P0', `${initialPMag.toFixed(1)} kg\u00B7m/s`);
+            setText('sys-KE', `${totalKE.toFixed(1)} J`);
+            setText('sys-keCol', `${collisionEnergyLoss.toFixed(1)} J`);
+            setText('sys-keAir', `${(spongebob.dragEnergy + patrick.dragEnergy).toFixed(1)} J`);
+            setText('sys-rel', `${rel.mag().toFixed(2)} m/s`);
+            setText('sys-close', `${closing.toFixed(2)} m/s`);
+            setText('sys-gap', `${gap.toFixed(0)} m`);
+            setText('sys-hits', collisionCount);
+            setText('sys-time', `${(simFrames / 60).toFixed(1)} s`);
+
+            // Sidebar mass labels
+            setText('sb-mass-display', `m = ${spongebob.mass.toFixed(1)}kg`);
+            setText('pat-mass-display', `m = ${patrick.mass.toFixed(1)}kg`);
+        }
+
+        function bindVelocity(prefix, getChar) {
+            const MAX_V = 100;
+            const el = (id) => document.getElementById(`${prefix}-${id}`);
+
+            const syncInputs = (c) => {
+                for (const axis of ['vx', 'vy']) {
+                    const v = constrain(c.vel[axis === 'vx' ? 'x' : 'y'], -MAX_V, MAX_V);
+                    el(axis).value = v.toFixed(1);
+                    el(`${axis}-slider`).value = v;
+                }
+            };
+
+            for (const axis of ['vx', 'vy']) {
+                const comp = axis === 'vx' ? 'x' : 'y';
+                const apply = (val) => {
+                    if (!isFinite(val)) return;
+                    getChar().vel[comp] = constrain(val, -MAX_V, MAX_V);
+                };
+                el(`${axis}-slider`).addEventListener('input', (e) => {
+                    el(axis).value = e.target.value;
+                    apply(parseFloat(e.target.value));
+                });
+                el(axis).addEventListener('input', (e) => {
+                    el(`${axis}-slider`).value = e.target.value;
+                    apply(parseFloat(e.target.value));
+                });
+            }
+
+            el('faster').addEventListener('click', () => {
+                const c = getChar();
+                c.vel.mult(2);
+                if (c.vel.mag() < 0.5) c.vel.x = 1; // give a stopped character a nudge
+                c.vel.limit(MAX_V);
+                syncInputs(c);
+            });
+            el('slower').addEventListener('click', () => {
+                const c = getChar();
+                c.vel.mult(0.5);
+                syncInputs(c);
+            });
+            el('flip').addEventListener('click', () => {
+                const c = getChar();
+                c.vel.mult(-1);
+                syncInputs(c);
+            });
+        }
+
+        function setupUIListeners() {
+            // Sliders real-time feedback
+            document.getElementById('slider-e').addEventListener('input', (e) => {
+                document.getElementById('val-e').innerText = parseFloat(e.target.value).toFixed(2);
+            });
+            document.getElementById('slider-gravity').addEventListener('input', (e) => {
+                document.getElementById('val-gravity').innerText = parseFloat(e.target.value).toFixed(2);
+            });
+            document.getElementById('slider-drag').addEventListener('input', (e) => {
+                document.getElementById('val-drag').innerText = parseFloat(e.target.value).toFixed(4);
+            });
+
+            // Live Mass / Radius changes
+            document.getElementById('sb-mass').addEventListener('input', (e) => {
+                spongebob.mass = parseFloat(e.target.value);
+            });
+            document.getElementById('sb-radius').addEventListener('input', (e) => {
+                spongebob.radius = parseFloat(e.target.value);
+            });
+            document.getElementById('pat-mass').addEventListener('input', (e) => {
+                patrick.mass = parseFloat(e.target.value);
+            });
+            document.getElementById('pat-radius').addEventListener('input', (e) => {
+                patrick.radius = parseFloat(e.target.value);
+            });
+
+            // Live velocity controls (sliders, number boxes, quick buttons)
+            bindVelocity('sb', () => spongebob);
+            bindVelocity('pat', () => patrick);
+
+            // Toggle Mode (1D vs 2D)
+            const btnMode = document.getElementById('btn-mode');
+            btnMode.addEventListener('click', () => {
+                is1DMode = !is1DMode;
+                btnMode.innerText = is1DMode ? '1D Axis Track' : '2D Free Motion';
+                btnMode.className = is1DMode 
+                    ? 'bg-amber-600 hover:bg-amber-500 font-semibold py-1 px-2 rounded-lg transition text-white text-center'
+                    : 'bg-indigo-600 hover:bg-indigo-500 font-semibold py-1 px-2 rounded-lg transition text-white text-center';
+                resetSimulation();
+            });
+
+            // Toggle Sound FX
+            const btnSound = document.getElementById('btn-sound');
+            btnSound.addEventListener('click', () => {
+                soundSynth.enabled = !soundSynth.enabled;
+                btnSound.innerText = soundSynth.enabled ? '🔊 Sound: ON' : 'Mute Sound';
+                btnSound.className = soundSynth.enabled
+                    ? 'bg-emerald-600 hover:bg-emerald-500 font-semibold py-1 px-2 rounded-lg transition text-white text-center'
+                    : 'bg-slate-700 hover:bg-slate-600 font-semibold py-1 px-2 rounded-lg transition text-slate-300 text-center';
+            });
+
+            // Pause / Play
+            const btnPause = document.getElementById('btn-pause');
+            btnPause.addEventListener('click', () => {
+                isPaused = !isPaused;
+                btnPause.innerText = isPaused ? '▶️ Resume' : '⏸ Pause';
+            });
+
+            // Reset Simulation
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                resetSimulation();
+            });
+        }
+    </script>
+
+<main></main></body></html>

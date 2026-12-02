@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gravity assist lab</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e9edf2;--card:#f8fafb;--ink:#17202e;--mut:#5b6678;--line:#d6dce5;--acc:#2f7d73;--btn:#fff;--on:#14203a;--onink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1218;--card:#171c25;--ink:#e8ecf3;--mut:#9aa4b6;--line:#2a3140;--acc:#4fb3a5;--btn:#1e2430;--on:#e8ecf3;--onink:#14203a}}
+:root[data-theme="dark"]{--bg:#0e1218;--card:#171c25;--ink:#e8ecf3;--mut:#9aa4b6;--line:#2a3140;--acc:#4fb3a5;--btn:#1e2430;--on:#e8ecf3;--onink:#14203a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 30px}
+h1{font:700 2.6rem/1.1 Georgia,"Times New Roman",serif;margin:6px 0 8px;background:linear-gradient(90deg,#2f7d73,#b8893a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:60ch;margin:0 0 16px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+button.on{background:var(--on);color:var(--onink);border-color:var(--on)}
+.section-title{font-weight:700;margin:12px 0 4px}
+.hidden{display:none!important}
+.control-group{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+canvas{width:100%;display:block;border-radius:8px;touch-action:none}
+#cv{aspect-ratio:14/10;cursor:grab;background:#0b1226}#gr{aspect-ratio:980/200;margin-top:6px}
+.tl{display:flex;gap:8px;align-items:center;margin-top:10px}.tl input{flex:1;accent-color:var(--acc)}
+.note{color:var(--mut);font-size:.88rem;margin:4px 0 12px}
+label{display:flex;justify-content:space-between;margin-top:12px}label b{font-weight:400;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.big{font:700 4rem/1 Georgia,serif;background:linear-gradient(90deg,#2f7d73,#b8893a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big small{font:.95rem system-ui;color:var(--mut);-webkit-text-fill-color:var(--mut);margin-left:6px}
+h2{font:700 1.5rem Georgia,serif;margin:6px 0 8px}
+table{width:100%;border-collapse:collapse}td{padding:7px 0;border-top:1px solid var(--line)}td+td{text-align:right;font-weight:700}
+</style></head><body><main>
+<h1>Gravity assist lab</h1>
+<div class="layout">
+<div class="card">
+ <div class="row"><button id="mSun" class="">Sun’s view</button><button id="mPl" class="on">Selected planet’s view</button><button id="sunToggle" class="on">Add Sun &amp; Orbits</button><button id="zi">Zoom in</button><button id="zo">Zoom out</button><button id="zf">Fit view</button></div>
+ <canvas id="cv" width="980" height="700"></canvas>
+ <div class="tl"><button id="bk">◀ Back</button><button id="pl">Play</button><button id="rs">↻ Restart</button><button id="fw">Forward ▶</button><input id="sc" type="range" min="0" max="1000" value="1000"></div>
+ <canvas id="gr" width="980" height="200"></canvas>
+</div>
+<div class="card">
+ <div class="row"><button id="add">Add planet</button><button id="orbit">Orbit selected planet</button><button id="rem">Remove planet</button><button id="rev">Reverse planet</button></div>
+ <div id="sunControls" class="control-group"><div class="section-title">Solar system settings</div><p class="note">The Sun stays fixed at the center. Orbiting planets respond to its gravity; planets not set to orbit keep their original motion.</p><label>Sun mass <b id="sunMassValue">1.0 × Sun reference</b></label><input id="sunMass" type="range" min="0.2" max="5" step="0.1" value="1"></div>
+ <p class="note" id="st">1 planet. Planet 1 (Jupiter-like) is selected; click a planet to select it.</p>
+ <label>Selected planet mass <b id="mv">1.0 × Jupiter</b></label><input id="sm" type="range" min="0.1" max="10" step="0.1" value="1">
+ <label>Craft speed <b id="vv">15 km/s</b></label><input id="sv" type="range" min="5" max="35" step="0.5" value="15">
+ <label>Launch angle <b id="av">-12 °</b></label><input id="sa" type="range" min="-90" max="90" step="1" value="-12">
+ <label>Planet speed <b id="pv">10 km/s</b></label><input id="sp" type="range" min="0" max="35" step="0.5" value="10">
+ <div class="big" style="margin-top:22px"><span id="now">1.8</span><small>km/s now</small></div>
+ <h2 id="res">Speed lost</h2>
+ <table><tbody><tr><td>Start speed</td><td id="t0">15.0 km/s</td></tr><tr><td>Final speed</td><td id="t1">1.8 km/s</td></tr><tr><td>Speed change</td><td id="t2">-13.2 km/s</td></tr><tr><td>Path bends by</td><td id="t3">43°</td></tr><tr><td>Closest approach</td><td id="t4">1.92 million km</td></tr></tbody></table>
+</div></div>
+<script>
+const $=id=>document.getElementById(id),GMJ=126.7,TEND=6;
+const craft={x:-12,y:0,v:15,a:-12},START=[[0,-8.5],[9,6],[-6,8],[7,-14],[-9,-9]],SUN_GM=1267;
+let planets=[{x:0,y:-8.5,m:1,sp:10,dir:1,orbit:false,vx:0,vy:0}],sel=0,mode="sun",sim,frac=1,playing=false,last=0,drag=null,sunEnabled=false,sunMass=1;
+const view={s:18,px:0,py:0},cv=$("cv"),g=cv.getContext("2d"),gc=$("gr"),gg=gc.getContext("2d");
+
+function simulate(){
+ const ang=craft.a*Math.PI/180;let x=craft.x,y=craft.y,vx=craft.v*Math.cos(ang),vy=craft.v*Math.sin(ang),t=0,nx=0;
+ const sunGM=sunEnabled?SUN_GM*sunMass:0;
+ const P=planets.map(p=>({x:p.x,y:p.y,vx:p.vx||0,vy:p.vy||0,linearVy:p.dir*p.sp,orbit:p.orbit,GM:GMJ*p.m,R:0.3+0.2*Math.cbrt(p.m)}));
+ const o={t:[],x:[],y:[],v:[],p:[],crash:-1,rmin:1e9};
+ const rec=()=>{o.t.push(t);o.x.push(x);o.y.push(y);o.v.push(Math.hypot(vx,vy));o.p.push(P.map(q=>[q.x,q.y]))};
+ const craftAcc=()=>{let ax=0,ay=0;if(sunEnabled){const r2=x*x+y*y+1e-4,k=sunGM/(r2*Math.sqrt(r2));ax-=k*x;ay-=k*y}for(const q of P){const dx=q.x-x,dy=q.y-y,r2=dx*dx+dy*dy+1e-4,k=q.GM/(r2*Math.sqrt(r2));ax+=k*dx;ay+=k*dy}return[ax,ay]};
+ const planetAcc=q=>{const r2=q.x*q.x+q.y*q.y+1e-4,k=sunGM/(r2*Math.sqrt(r2));return[-k*q.x,-k*q.y]};
+ rec();let n=0;
+ while(t<TEND&&n++<200000){
+  let rm=1e9;for(const q of P)rm=Math.min(rm,Math.hypot(q.x-x,q.y-y));
+  const h=Math.min(0.004,0.03*rm/(Math.hypot(vx,vy)+1));
+  let A=craftAcc();vx+=A[0]*h/2;vy+=A[1]*h/2;x+=vx*h;y+=vy*h;
+  P.forEach(q=>{if(q.orbit&&sunEnabled){const a=planetAcc(q);q.vx+=a[0]*h/2;q.vy+=a[1]*h/2;q.x+=q.vx*h;q.y+=q.vy*h;const b=planetAcc(q);q.vx+=b[0]*h/2;q.vy+=b[1]*h/2}else{q.y+=q.linearVy*h}});
+  t+=h;A=craftAcc();vx+=A[0]*h/2;vy+=A[1]*h/2;
+  P.forEach((q,i)=>{const r=Math.hypot(q.x-x,q.y-y);o.rmin=Math.min(o.rmin,r);if(r<q.R&&o.crash<0)o.crash=i});
+  if(t>=nx){rec();nx+=0.02}
+  if(o.crash>=0||Math.abs(x)>45||Math.abs(y)>45)break;
+ }
+ if(o.t[o.t.length-1]<t)rec();
+ o.bend=Math.abs(((Math.atan2(vy,vx)-ang+3*Math.PI)%(2*Math.PI))-Math.PI)*180/Math.PI;
+ return o}
+
+const col=(v,lo,hi)=>`hsl(${200-185*Math.min(1,Math.max(0,(v-lo)/(hi-lo+1e-9)))} 85% 58%)`;
+const idx=()=>Math.round(frac*(sim.t.length-1));
+function frame(){const i=idx(),f=mode=="planet",ps=sim.p[i][sel]||[0,0];
+ const bx=f?ps[0]:0,by=f?ps[1]:0,cx=bx+view.px,cy=by+view.py,s=view.s,W=cv.width,H=cv.height;
+ return{i,f,ps,cx,cy,s,W,H,
+  S:(x,y)=>[W/2+(x-cx)*s,H/2-(y-cy)*s],
+  T:(x,y,k)=>f?[x-sim.p[k][sel][0]+ps[0],y-sim.p[k][sel][1]+ps[1]]:[x,y]}}
+
+function draw(){
+ const F=frame(),{i,f,s,W,H,S,T}=F,L=sim.t.length-1;
+ g.clearRect(0,0,W,H);const bg=g.createRadialGradient(W/2,H/2,20,W/2,H/2,W*.7);bg.addColorStop(0,"#16224a");bg.addColorStop(1,"#080d1d");g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.fillStyle="#fff7";for(let k=0;k<70;k++)g.fillRect(k*137%W,k*251%H,1.6,1.6);
+ // grid
+ let step=[1,2,5,10,20,50,100].find(n=>n*s>=70)||100;g.font="14px system-ui";g.lineWidth=1;
+ const x0=F.cx-W/2/s,x1=F.cx+W/2/s,y0=F.cy-H/2/s,y1=F.cy+H/2/s;
+ for(let x=Math.ceil(x0/step)*step;x<=x1;x+=step){const p=S(x,0)[0];g.strokeStyle="#ffffff14";g.beginPath();g.moveTo(p,0);g.lineTo(p,H);g.stroke();g.fillStyle="#9fb0d4";g.fillText(Math.round(x),p-6,H-8)}
+ for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step){const p=S(0,y)[1];g.strokeStyle="#ffffff14";g.beginPath();g.moveTo(0,p);g.lineTo(W,p);g.stroke();g.fillStyle="#9fb0d4";g.fillText(Math.round(y),8,p-4)}
+ g.fillStyle="#9fb0d4";g.fillText("million km",W-90,22);
+ // planet paths and start rings
+ if(!f)sim.p[0].forEach((q,k)=>{const a=S(q[0],q[1]),b=S(sim.p[L][k][0],sim.p[L][k][1]);
+  g.setLineDash([5,5]);g.strokeStyle="#ffffff55";g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+  g.beginPath();g.arc(a[0],a[1],14,0,7);g.stroke();g.setLineDash([])});
+ // Sun and orbital paths (only in the optional solar-system configuration)
+ if(sunEnabled){const sp=S(0,0),sr=Math.max(13,0.48*Math.cbrt(sunMass)*s);const sg=g.createRadialGradient(sp[0]-sr/3,sp[1]-sr/3,sr/8,sp[0],sp[1],sr*1.5);sg.addColorStop(0,"#fff6bd");sg.addColorStop(.35,"#ffc34d");sg.addColorStop(1,"#d86b24");g.fillStyle=sg;g.beginPath();g.arc(sp[0],sp[1],sr,0,7);g.fill();g.strokeStyle="#ffd36b88";g.lineWidth=2;g.beginPath();g.arc(sp[0],sp[1],sr+5,0,7);g.stroke();g.fillStyle="#fff";g.font="bold 15px system-ui";g.fillText("Sun",sp[0]+sr+8,sp[1]-sr-5);
+  planets.forEach((p,k)=>{if(!p.orbit)return;g.strokeStyle="#8bb7ff66";g.lineWidth=1.5;g.setLineDash([5,5]);g.beginPath();let begun=false;for(let j=0;j<sim.p.length;j+=3){const z=S(sim.p[j][k][0],sim.p[j][k][1]);if(!begun){g.moveTo(z[0],z[1]);begun=true}else g.lineTo(z[0],z[1])}g.stroke();g.setLineDash([])})}
+ // trail colored by speed
+ const lo=Math.min(...sim.v),hi=Math.max(...sim.v);g.lineWidth=3.5;g.lineCap="round";
+ for(let j=1;j<=i;j++){const a=T(sim.x[j-1],sim.y[j-1],j-1),b=T(sim.x[j],sim.y[j],j),p=S(...a),q=S(...b);
+  g.strokeStyle=col(sim.v[j],lo,hi);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+ // start ring of craft
+ const c0=S(...T(sim.x[0],sim.y[0],0));g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(c0[0],c0[1],13,0,7);g.stroke();
+ // planets
+ sim.p[i].forEach((q,k)=>{const p=S(...T(q[0],q[1],i)),R=Math.max(9,(0.3+0.2*Math.cbrt(planets[k].m))*s);
+  const gr=g.createRadialGradient(p[0]-R/3,p[1]-R/3,R/6,p[0],p[1],R);gr.addColorStop(0,"#f3d9a8");gr.addColorStop(1,"#b0743a");
+  g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],R,0,7);g.fill();
+  if(k==sel){g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],R+5,0,7);g.stroke()}
+  g.fillStyle="#fff";g.font="bold 15px system-ui";g.fillText(k+1,p[0]-4,p[1]-R-9)});
+ // spacecraft
+ const cp=S(...T(sim.x[i],sim.y[i],i)),pj=Math.max(0,i-1),pp=S(...T(sim.x[pj],sim.y[pj],pj)),hd=Math.atan2(-(cp[1]-pp[1]),cp[0]-pp[0])||0;
+ g.save();g.translate(cp[0],cp[1]);g.rotate(-hd);g.fillStyle="#e8c16a";g.fillRect(-6,-9,12,4);g.fillRect(-6,5,12,4);
+ g.fillStyle="#f4f4f4";g.fillRect(-6,-3,12,6);g.fillStyle="#999";g.fillRect(6,-1,6,2);g.restore();
+ graph();ui()}
+
+function graph(){
+ const w=gc.width,h=gc.height,m=44,L=sim.t.length-1,lo=Math.min(...sim.v,craft.v),hi=Math.max(...sim.v,craft.v),pad=(hi-lo)*0.15+0.5;
+ const a=Math.floor(lo-pad),b=Math.ceil(hi+pad),ty=v=>h-24-(h-44)*(v-a)/(b-a),tx=j=>m+(w-m-12)*sim.t[j]/(sim.t[L]||1);
+ gg.clearRect(0,0,w,h);gg.fillStyle="#8892a6";gg.font="14px system-ui";gg.fillText("Speed in the Sun’s frame (km/s)",m,14);gg.fillText(b,8,ty(b)+10);gg.fillText(a,8,ty(a));gg.fillText("time",w-44,h-4);
+ gg.strokeStyle="#8892a6";gg.setLineDash([4,4]);gg.beginPath();gg.moveTo(m,ty(craft.v));gg.lineTo(w-12,ty(craft.v));gg.stroke();gg.setLineDash([]);
+ gg.strokeStyle="#2f9d8f";gg.lineWidth=2.5;gg.beginPath();sim.v.forEach((v,j)=>j?gg.lineTo(tx(j),ty(v)):gg.moveTo(tx(0),ty(v)));gg.stroke();
+ const i=idx();gg.fillStyle="#b8893a";gg.beginPath();gg.arc(tx(i),ty(sim.v[i]),5,0,7);gg.fill()}
+
+function ui(){
+ const p=planets[sel],L=sim.t.length-1,i=idx(),d=sim.v[L]-craft.v,n=planets.length;
+ $("sm").value=p.m;$("sp").value=p.sp;$("sv").value=craft.v;$("sa").value=craft.a;
+ $("mv").textContent=p.m.toFixed(1)+" × Jupiter";$("vv").textContent=craft.v+" km/s";$("av").textContent=craft.a+" °";$("pv").textContent=p.sp+" km/s"+(p.dir<0?" (down)":"");
+ const kind=p.m<0.3?"small":p.m<=3?"Jupiter-like":"super-Jupiter";
+ $("st").textContent=`${n} planet${n>1?"s":""}. Planet ${sel+1} (${kind}) is selected${p.orbit?" and orbiting the Sun":""}; click a planet to select it.`;
+ $("orbit").textContent=p.orbit?"Remove from orbit":"Orbit selected planet";$("orbit").classList.toggle("on",p.orbit);$("sunToggle").classList.toggle("on",sunEnabled);$("sunControls").classList.toggle("hidden",!sunEnabled);$("sunMass").value=sunMass;$("sunMassValue").textContent=sunMass.toFixed(1)+" × Sun reference";
+ $("now").textContent=sim.v[i].toFixed(1);
+ $("res").textContent=sim.crash>=0?`Crashed into planet ${sim.crash+1}`:d>0.05?"Speed gained":d<-0.05?"Speed lost":"No real change";
+ $("t0").textContent=craft.v.toFixed(1)+" km/s";$("t1").textContent=sim.v[L].toFixed(1)+" km/s";
+ $("t2").textContent=(d>=0?"+":"")+d.toFixed(1)+" km/s";$("t3").textContent=sim.bend.toFixed(0)+"°";$("t4").textContent=sim.rmin.toFixed(2)+" million km";
+ $("sc").value=Math.round(frac*1000)}
+
+function rerun(){sim=simulate();draw()}
+function fit(){
+ const F=frame(),pts=[];if(sunEnabled)pts.push(F.T(0,0,0));for(let j=0;j<sim.t.length;j+=4)pts.push(F.T(sim.x[j],sim.y[j],j));
+ [0,sim.t.length-1].forEach(j=>sim.p[j].forEach(q=>pts.push(F.T(q[0],q[1],j))));
+ const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),mx=Math.min(...xs),Mx=Math.max(...xs),my=Math.min(...ys),My=Math.max(...ys);
+ view.s=Math.min(60,Math.max(3,Math.min(cv.width/((Mx-mx)*1.3+4),cv.height/((My-my)*1.3+4))));
+ const bx=F.f?F.ps[0]:0,by=F.f?F.ps[1]:0;view.px=(mx+Mx)/2-bx;view.py=(my+My)/2-by;draw()}
+const Z=k=>{view.s=Math.min(120,Math.max(2,view.s*k));draw()};
+
+// interaction
+const pt=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const[px,py]=pt(e),F=frame();drag={px,py,pan:{x:view.px,y:view.py},t:"pan"};
+ const near=(q)=>{const s=F.S(q[0],q[1]);return Math.hypot(px-s[0],py-s[1])<20};
+ if(F.f){ /* planet view: select only */
+  sim.p[F.i].forEach((q,k)=>{if(near(F.T(q[0],q[1],F.i)))sel=k});draw();return}
+ for(let k=planets.length-1;k>=0;k--)if(near(sim.p[F.i][k])||near(sim.p[0][k])){sel=k;drag.t="planet";drag.k=k;break}
+ if(drag.t=="pan"&&(near([sim.x[0],sim.y[0]])||near([sim.x[F.i],sim.y[F.i]])))drag.t="craft";
+ draw()};
+cv.onpointermove=e=>{if(!drag)return;const[px,py]=pt(e),F=frame();
+ if(drag.t=="pan"){view.px=drag.pan.x-(px-drag.px)/view.s;view.py=drag.pan.y+(py-drag.py)/view.s;draw();return}
+ const wx=F.cx+(px-F.W/2)/F.s,wy=F.cy-(py-F.H/2)/F.s;
+ if(drag.t=="planet"){const p=planets[drag.k];p.x=wx;p.y=wy;if(p.orbit&&sunEnabled){const r=Math.hypot(wx,wy),v=Math.sqrt(SUN_GM*sunMass/r);p.vx=-wy/r*v;p.vy=wx/r*v;p.sp=v}}else{craft.x=wx;craft.y=wy}
+ sim=simulate();draw()};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.addEventListener("wheel",e=>{e.preventDefault();Z(Math.exp(-e.deltaY*0.0015))},{passive:false});
+$("zi").onclick=()=>Z(1.3);$("zo").onclick=()=>Z(1/1.3);$("zf").onclick=()=>{fit()};
+function setMode(m){mode=m;$("mSun").classList.toggle("on",m=="sun");$("mPl").classList.toggle("on",m=="planet");view.px=view.py=0;fit()}
+$("mSun").onclick=()=>setMode("sun");$("mPl").onclick=()=>setMode("planet");
+$("sunToggle").onclick=()=>{sunEnabled=!sunEnabled;if(sunEnabled){planets.forEach(p=>{if(p.orbit){const r=Math.hypot(p.x,p.y),v=Math.sqrt(SUN_GM*sunMass/r);p.vx=-p.y/r*v;p.vy=p.x/r*v}})}else{planets.forEach(p=>p.orbit=false)}rerun();$("sunControls").classList.toggle("hidden",!sunEnabled)};
+$("sunMass").oninput=e=>{sunMass=+e.target.value;planets.forEach(p=>{if(p.orbit){const r=Math.hypot(p.x,p.y),v=Math.sqrt(SUN_GM*sunMass/r);p.vx=-p.y/r*v;p.vy=p.x/r*v}});rerun()};
+$("orbit").onclick=()=>{if(!sunEnabled){sunEnabled=true;$("sunControls").classList.remove("hidden")}const p=planets[sel];p.orbit=!p.orbit;if(p.orbit){const r=Math.max(1,Math.hypot(p.x,p.y)),v=Math.sqrt(SUN_GM*sunMass/r);p.vx=-p.y/r*v;p.vy=p.x/r*v;p.sp=v}else{p.sp=Math.hypot(p.vx,p.vy);p.dir=1;p.vx=0;p.vy=0;p.linearVy=p.sp}rerun()};
+$("add").onclick=()=>{if(planets.length>=6)return;const q=START[planets.length%START.length];planets.push({x:q[0]+5,y:q[1]+4,m:1,sp:0,dir:1,orbit:false,vx:0,vy:0});sel=planets.length-1;rerun()};
+$("rem").onclick=()=>{if(planets.length>1){planets.splice(sel,1);sel=0;rerun()}};
+$("rev").onclick=()=>{const p=planets[sel];p.dir*=-1;if(p.orbit){p.vx*=-1;p.vy*=-1}rerun()};
+$("sm").oninput=e=>{planets[sel].m=+e.target.value;rerun()};$("sp").oninput=e=>{const p=planets[sel];p.sp=+e.target.value;if(p.orbit){const r=Math.max(1,Math.hypot(p.x,p.y)),v=p.sp;p.vx=-p.y/r*v;p.vy=p.x/r*v}else p.linearVy=p.dir*p.sp;rerun()};
+$("sv").oninput=e=>{craft.v=+e.target.value;rerun()};$("sa").oninput=e=>{craft.a=+e.target.value;rerun()};
+$("sc").oninput=e=>{frac=e.target.value/1000;playing=false;$("pl").textContent="Play";draw()};
+$("bk").onclick=()=>{frac=Math.max(0,frac-0.05);draw()};$("fw").onclick=()=>{frac=Math.min(1,frac+0.05);draw()};
+$("pl").onclick=()=>{playing=!playing;if(playing&&frac>=1)frac=0;$("pl").textContent=playing?"Pause":"Play"};
+$("rs").onclick=()=>{frac=0;playing=true;$("pl").textContent="Pause";draw()};
+function loop(ts){if(playing){frac+=Math.min((ts-last)/1000,0.05)/6;if(frac>=1){frac=1;playing=false;$("pl").textContent="Play"}draw()}last=ts;requestAnimationFrame(loop)}
+sim=simulate();fit();requestAnimationFrame(loop);
+</script></main>
+</body></html>

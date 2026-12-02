@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore how electric fields accelerate ions to propel a spacecraft.">
+  <title>Ion Explorers — Mission Simulator</title>
+  <style>
+:root{--bg:#050912;--panel:#0b1220;--panel2:#0f1a2c;--line:#1d2d45;--text:#e9f1fb;--muted:#91a3ba;--cyan:#42d9ff;--blue:#4d7cff;--orange:#ff9d3d;--green:#55e6a5;--radius:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% -10%,#102849 0,transparent 34%),var(--bg);color:var(--text);min-width:320px}button,input,select{font:inherit}.topbar{height:94px;padding:0 clamp(20px,4vw,64px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #15243a;background:rgba(5,9,18,.82);backdrop-filter:blur(16px);position:sticky;top:0;z-index:10}.eyebrow,.kicker{margin:0 0 5px;color:var(--cyan);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.topbar h1{font-size:clamp(1.3rem,2.3vw,2rem);margin:0;letter-spacing:-.035em}.topbar h1 span{color:#9fb3cb;font-weight:500}.status{display:flex;align-items:center;gap:9px;color:#aebfd2;font-size:.88rem}.status i{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 13px var(--green)}main{max-width:1580px;margin:auto;padding:28px clamp(18px,3vw,48px) 48px}.workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,.72fr);gap:20px}.visual-panel,.controls-panel,.results,.chart-card,.physics-card{background:linear-gradient(145deg,rgba(15,26,44,.94),rgba(8,15,27,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 18px 55px rgba(0,0,0,.28)}.visual-panel{overflow:hidden}.panel-heading{padding:22px 24px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}.panel-heading.compact{padding:20px 22px}.panel-heading h2,.section-title h2,.physics-card h2{margin:0;font-size:1.1rem;letter-spacing:-.01em}.view-switch{display:flex;background:#050b14;padding:4px;border:1px solid #1b2b41;border-radius:10px}.view-switch button{border:0;background:transparent;color:#71859f;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:700}.view-switch button.active{background:#172842;color:white;box-shadow:inset 0 0 0 1px #294463}.canvas-wrap{position:relative;margin:0 18px;border-radius:14px;overflow:hidden;border:1px solid #1d314d;background:#03070e;aspect-ratio:1.75/1}.canvas-wrap canvas{display:block;width:100%;height:100%}.canvas-legend{position:absolute;left:18px;bottom:14px;display:flex;gap:18px;padding:8px 11px;border:1px solid #243955;border-radius:8px;background:rgba(5,11,20,.82);backdrop-filter:blur(8px);font-size:.72rem;color:#aabbd0}.canvas-legend span{display:flex;align-items:center;gap:6px}.ion-dot,.electron-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}.electron-dot{background:var(--orange);box-shadow:0 0 8px var(--orange)}.field-line{width:15px;border-top:2px dashed var(--blue)}.transport{padding:17px 20px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.transport button,.text-btn{border:1px solid #28405e;background:#111e31;color:#dce8f7;border-radius:9px;padding:9px 15px;cursor:pointer;font-weight:750}.transport button.primary{border-color:#167794;background:linear-gradient(135deg,#0b6b86,#114ba2);min-width:94px}.toggle{display:flex;align-items:center;gap:7px;font-size:.79rem;color:#a7b8cb;margin-left:7px;cursor:pointer}.toggle input{position:absolute;opacity:0}.toggle span{width:31px;height:18px;border-radius:20px;background:#25344a;position:relative}.toggle span:after{content:"";width:12px;height:12px;border-radius:50%;background:#71849b;position:absolute;top:3px;left:3px;transition:.2s}.toggle input:checked+span{background:#145d78}.toggle input:checked+span:after{left:16px;background:var(--cyan)}.controls-panel{padding-bottom:22px}.text-btn{padding:6px 9px;background:transparent;border:0;color:#7fdfff;font-size:.75rem}.control-group,.slider-control{padding:0 22px 17px}.control-group label,.slider-control label{font-size:.8rem;font-weight:700;color:#c7d5e6}.control-group select,.control-group input[type=number]{width:100%;margin-top:8px;border:1px solid #29405d;background:#07101e;color:#eef6ff;border-radius:10px;padding:11px 12px;outline:none}.slider-control>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.slider-control output{font-size:.78rem;color:var(--cyan);font-variant-numeric:tabular-nums}.slider-control input{width:100%;accent-color:var(--cyan)}.slider-control small{display:block;margin-top:5px;color:#62758d;font-size:.68rem;line-height:1.35}.controls-panel hr{border:0;border-top:1px solid var(--line);margin:2px 22px 18px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two-col label{position:relative}.two-col label span{position:absolute;right:10px;bottom:12px;color:#64768d;font-size:.72rem}.two-col input{padding-right:40px!important}.results{margin-top:20px;padding:24px}.section-title{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:18px}.section-title>p{margin:0;color:var(--muted);font-size:.8rem}.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric-grid article{position:relative;background:#08111f;border:1px solid #1d3049;border-radius:13px;padding:17px;overflow:hidden}.metric-grid article:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#37516e}.metric-grid article.accent:before{background:var(--cyan);box-shadow:0 0 18px var(--cyan)}.metric-grid article.accent2:before{background:var(--orange);box-shadow:0 0 18px var(--orange)}.metric-grid p{margin:0 0 8px;color:#869ab3;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}.metric-grid strong{display:block;font-size:clamp(1.05rem,1.8vw,1.45rem);font-variant-numeric:tabular-nums}.metric-grid small{display:block;margin-top:7px;color:#53677f;font-size:.68rem}.analysis-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,.75fr);gap:20px;margin-top:20px}.chart-card{overflow:hidden}.chart-card canvas{width:100%;height:300px;display:block;padding:0 18px 18px}.chart-card .panel-heading>span{font-size:.72rem;color:#7d91a9}.physics-card{padding:22px}.physics-card ol{list-style:none;padding:0;margin:18px 0}.physics-card li{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid #182941}.physics-card li>span{color:var(--cyan);font-size:.72rem;font-weight:900;margin-top:3px}.physics-card strong{font-size:.84rem}.physics-card li p{margin:4px 0 0;color:#8194ac;font-size:.77rem;line-height:1.45}.physics-card b{color:#bcd0e7}.assumption{padding:11px 12px;margin:15px 0 0;border-radius:9px;background:#08111f;color:#71849b;font-size:.7rem;line-height:1.5;border:1px solid #192b42}footer{display:flex;justify-content:space-between;gap:16px;padding:22px clamp(20px,4vw,64px);border-top:1px solid #142238;color:#5f7289;font-size:.74rem}
+@media(max-width:1050px){.workspace,.analysis-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.topbar{height:auto;padding-top:16px;padding-bottom:16px}.topbar h1 span,.status span{display:none}main{padding-inline:12px}.panel-heading,.panel-heading.compact{padding:16px}.canvas-wrap{margin:0 10px;aspect-ratio:1.25}.canvas-legend{display:none}.transport{padding-inline:12px}.metric-grid{grid-template-columns:1fr 1fr}.results{padding:16px}.section-title>p{display:none}.two-col{grid-template-columns:1fr}.analysis-grid{grid-template-columns:1fr}footer{flex-direction:column}.toggle{margin-left:0}}
+
+.story-panel{margin-top:20px;padding:26px;background:linear-gradient(145deg,rgba(15,26,44,.94),rgba(8,15,27,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 18px 55px rgba(0,0,0,.28)}
+.story-intro{max-width:850px}.story-intro h2{margin:0 0 10px;font-size:clamp(1.35rem,2.3vw,2rem)}.story-intro>p:last-child{margin:0;color:#91a5bc;line-height:1.65}
+.process-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:24px}.process-flow article{position:relative;padding:18px 15px;background:#07101d;border:1px solid #1d3049;border-radius:12px;min-height:150px}.process-flow article:not(:last-child):after{content:'→';position:absolute;right:-11px;top:50%;z-index:2;color:var(--cyan);font-weight:900}.process-flow article>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#123f5b;color:var(--cyan);font-weight:900;margin-bottom:13px}.process-flow strong{font-size:.88rem}.process-flow p{margin:7px 0 0;color:#7f93aa;font-size:.76rem;line-height:1.5}
+.cause-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.cause-grid div{padding:13px 14px;border-left:2px solid var(--orange);background:rgba(255,157,61,.05)}.cause-grid b,.cause-grid span{display:block}.cause-grid b{font-size:.78rem;color:#ffc27e}.cause-grid span{margin-top:4px;color:#7e92aa;font-size:.7rem;line-height:1.4}
+@media(max-width:1050px){.process-flow{grid-template-columns:repeat(2,1fr)}.process-flow article:not(:last-child):after{display:none}.cause-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.story-panel{padding:16px}.process-flow,.cause-grid{grid-template-columns:1fr}}
+.canvas-legend{left:auto;right:18px;top:auto;bottom:14px}
+.junior-guide{margin:0 22px 20px;padding:13px 14px;border:1px solid rgba(56,207,255,.32);border-radius:12px;background:linear-gradient(135deg,rgba(56,207,255,.10),rgba(55,100,232,.08));color:#b9cce1;font-size:.75rem;line-height:1.45}.junior-guide strong{display:block;margin-bottom:7px;color:#fff;font-size:.86rem}.junior-guide div{display:flex;align-items:center;gap:7px;margin-top:5px}.junior-guide span{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#167794;color:#fff;font-size:.67rem;font-weight:900}.junior-guide p{margin:10px 0 0;padding:8px 9px;border-radius:8px;background:#071321;color:#73e6ff;font-weight:750}.slider-control label em{display:block;margin-top:2px;color:#6f849c;font-size:.66rem;font-style:normal;font-weight:600}.slider-control small b{color:#9eb5cd}.slider-control .slider-result{padding:6px 8px;margin-top:6px;border-radius:7px;background:rgba(83,223,158,.08);color:#83d9b1}.slider-control .slider-result.reverse{background:rgba(255,197,47,.08);color:#e8c56f}.control-group>small{display:block;margin-top:7px;color:#71859d;font-size:.68rem;line-height:1.4}.two-col label>small{display:block;min-height:30px;margin-top:4px;color:#71859d;font-size:.64rem;font-weight:500;line-height:1.25}
+.ionization-lesson{margin:24px 0 18px;padding:22px;border:1px solid #28405c;border-radius:16px;background:linear-gradient(145deg,rgba(8,18,33,.97),rgba(15,31,51,.92))}.lesson-heading h3{margin:0 0 7px;font-size:1.1rem}.lesson-heading>p:last-child{margin:0;color:#95a9c0;font-size:.8rem}.atom-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.atom-steps article{position:relative;padding:14px;border:1px solid #243a55;border-radius:12px;background:#08121f}.atom-steps article>span{position:absolute;top:9px;left:10px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#175a86;color:#fff;font-size:.68rem;font-weight:900}.atom-steps article>strong{display:block;margin:10px 0 5px;color:#eef7ff;font-size:.78rem}.atom-steps article>p{margin:0;color:#8094ac;font-size:.69rem;line-height:1.45}.mini-atom{position:relative;width:70px;height:70px;margin:0 auto;border:1px dashed #55708d;border-radius:50%}.mini-atom:before{content:"";position:absolute;left:27px;top:27px;width:16px;height:16px;border-radius:50%;background:#e9565f;box-shadow:0 0 10px rgba(233,86,95,.7)}.mini-atom i{position:absolute;left:31px;top:28px;z-index:1;color:#fff;font-size:.67rem;font-style:normal}.mini-atom b{position:absolute;display:grid;place-items:center;width:14px;height:14px;border-radius:50%;background:#ffad4a;color:#18202a;font-size:.65rem;box-shadow:0 0 8px rgba(255,173,74,.8)}.mini-atom b:nth-of-type(1){right:0;top:28px}.mini-atom b:nth-of-type(2){left:6px;top:5px}.mini-atom.ion{border-color:#42d9ff;box-shadow:0 0 15px rgba(66,217,255,.14)}.mini-atom.ion em{position:absolute;right:-5px;top:-7px;padding:2px 4px;border-radius:4px;background:#42d9ff;color:#03101b;font-size:.62rem;font-style:normal;font-weight:900}.collision-icon{height:70px;display:flex;align-items:center;justify-content:center;gap:7px}.collision-icon>i{color:#ffad4a;font-size:.7rem;font-style:normal;font-weight:900}.collision-icon>.mini-atom{margin:0;width:60px;height:60px}.collision-icon>.mini-atom:before{left:22px;top:22px}.collision-icon>.mini-atom i{left:26px;top:23px}.collision-icon>.mini-atom b:nth-of-type(1){top:23px}.collision-icon> b{color:#68dbff}.equation-decoder{margin-top:14px;padding:14px;border-radius:12px;background:#050e1a;border:1px solid #1c334d}.equation-decoder>strong{font-size:.78rem}.equation{margin:9px 0;text-align:center;color:#fff;font-size:1.3rem;font-weight:900;letter-spacing:.06em}.equation span{color:#42d9ff;margin:0 7px}.equation-parts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.equation-parts p{margin:0;padding:8px;border-radius:8px;background:#0a1828;color:#91a6bd;font-size:.68rem;line-height:1.4}.equation-parts b{color:#eaf5ff}.collision-explanation,.presentation-line{margin:12px 0 0;padding:12px 13px;border-left:3px solid #ffad4a;background:rgba(255,173,74,.06);color:#91a5bc;font-size:.74rem;line-height:1.55}.collision-explanation strong,.presentation-line b{color:#ffd095}.collision-explanation p{margin:4px 0 0}.presentation-line{border-left-color:#42d9ff;background:rgba(66,217,255,.06);color:#aec3d9}.presentation-line b{color:#6ce3ff}
+.acceleration-key{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;margin:10px 18px 0;padding:9px 11px;border:1px solid #1f3854;border-radius:9px;background:#07111e;color:#8399b2;font-size:.68rem;line-height:1.4}.acceleration-key b{color:#d5e5f5}.speed-dots{color:#42d9ff;font-weight:900;white-space:nowrap;letter-spacing:.04em}
+.grid-key{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:7px 18px 0;padding:8px 11px;border-radius:9px;background:#050c16;color:#8195ac;font-size:.66rem}.grid-key span{display:flex;align-items:center;gap:6px}.grid-key b{color:#cfe5f8}.grid-key i{display:inline-block;width:4px;height:15px;border-radius:3px}.screen-swatch{background:#56d8ff;box-shadow:0 0 7px #56d8ff}.accelerator-swatch{background:#ff9d3d;box-shadow:0 0 7px #ff9d3d}
+.magnet-explainer{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.magnet-explainer>div{padding:12px;border:1px solid #26405d;border-radius:10px;background:#071422}.magnet-explainer strong{display:block;color:#e7f3ff;font-size:.74rem}.magnet-explainer span{display:block;min-height:38px;margin:8px 0;color:#ffad4a;font-size:1.05rem;font-weight:900;letter-spacing:.04em}.magnet-explainer p{margin:0;color:#8297ae;font-size:.68rem;line-height:1.45}.magnet-explainer .curved-path{color:#ffd166;font-size:1.3rem}.magnet-explainer .more-hits{color:#70e2ff}.magnet-explainer .magnet-note{grid-column:1/-1;padding:10px 12px;border-left:3px solid #7e8cff;background:rgba(126,140,255,.07);color:#9cafc4}.magnet-note b{color:#bec7ff}
+@media(max-width:900px){.atom-steps,.equation-parts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.ionization-lesson{padding:15px}.atom-steps,.equation-parts{grid-template-columns:1fr}.equation{font-size:1rem}}
+@media(max-width:620px){.acceleration-key{grid-template-columns:1fr}.speed-dots{font-size:.78rem}}
+@media(max-width:760px){.magnet-explainer{grid-template-columns:1fr}}
+.neutralizer-dot{width:8px;height:8px;border-radius:50%;background:#62f2b2;box-shadow:0 0 8px #62f2b2}.slider-control .model-note{margin-top:7px;padding:7px 8px;border:1px solid rgba(126,140,255,.22);border-radius:7px;background:rgba(126,140,255,.06);color:#a1acd7}.plasma-definition{margin-top:10px!important;padding:10px 12px;border-left:3px solid #62f2b2;background:rgba(98,242,178,.06);color:#95b9aa!important}.plasma-definition b{color:#7cf0c0}
+.neutralizer-key{display:flex;align-items:center;gap:9px;margin:7px 18px 0;padding:8px 11px;border-radius:9px;background:rgba(98,242,178,.055);color:#8da99d;font-size:.67rem;line-height:1.4}.neutralizer-key>i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#62f2b2;box-shadow:0 0 9px #62f2b2}.neutralizer-key b{color:#79e9b8}
+
+/* Playful space-adventure mission theme */
+:root{--cyan:#38cfff;--blue:#3764e8;--orange:#ffc52f;--green:#53df9e;--red:#f04a4e}
+body{background:radial-gradient(circle at 12% -10%,rgba(55,100,232,.34) 0,transparent 32%),radial-gradient(circle at 90% 8%,rgba(240,74,78,.17),transparent 25%),#050912}
+.topbar{border-bottom:3px solid var(--red);box-shadow:0 4px 0 rgba(255,197,47,.9)}
+.topbar h1{color:#fff}.topbar h1:before{content:'🚀';margin-right:10px}.eyebrow{color:#ffd34e}.topbar h1 span{color:#82dcff}
+.visual-panel{border-color:#315aa0;box-shadow:0 18px 55px rgba(20,69,160,.2)}
+.controls-panel{border-color:#7b384f}.controls-panel .panel-heading{background:linear-gradient(90deg,rgba(240,74,78,.16),transparent);border-radius:18px 18px 0 0}
+.view-switch button.active{background:linear-gradient(135deg,#ed424c,#a72a58);box-shadow:inset 0 0 0 1px #ff8c74}
+.transport button.primary{background:linear-gradient(135deg,#ed424c,#d22c5a);border-color:#ff7c6e}
+.kicker{color:#ffd34e}.slider-control input{accent-color:#f04a4e}.slider-control output{color:#ffd34e}
+.process-flow article:nth-child(1){border-top:3px solid #f04a4e}.process-flow article:nth-child(2){border-top:3px solid #ffc52f}.process-flow article:nth-child(3){border-top:3px solid #38cfff}.process-flow article:nth-child(4){border-top:3px solid #846bff}.process-flow article:nth-child(5){border-top:3px solid #53df9e}
+.process-flow article>span{background:#e73f49;color:#fff;box-shadow:0 0 0 3px rgba(255,197,47,.35)}
+.story-intro h2:before{content:'★';color:#ffd34e;margin-right:9px}.metric-grid article.accent:before{background:#f04a4e;box-shadow:0 0 18px #f04a4e}.metric-grid article.accent2:before{background:#ffc52f;box-shadow:0 0 18px #ffc52f}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">★ ION EXPLORERS · PHYS 2211 SPACE MISSION ★</p>
+      <h1>Ion Explorers <span>Mission Simulator</span></h1>
+    </div>
+    <div class="status"><i></i><span id="statusText">Simulation ready</span></div>
+  </header>
+
+  <main>
+    <section class="workspace" aria-label="Ion thruster simulation workspace">
+      <div class="visual-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="kicker">Mission window</p>
+            <h2>Explore the ion-powered rocket</h2>
+          </div>
+          <div class="view-switch" role="group" aria-label="Visualization mode">
+            <button class="view-btn active" data-view="thruster">Thruster</button>
+            <button class="view-btn" data-view="mission">Mission</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="simCanvas" width="1200" height="685" aria-label="Animated ion thruster"></canvas>
+          <div class="canvas-legend" id="canvasLegend">
+            <span><i class="ion-dot"></i> Xe⁺ ion</span>
+            <span><i class="field-line"></i> Electric field</span>
+            <span><i class="electron-dot"></i> Trapped electron</span>
+            <span><i class="neutralizer-dot"></i> Neutralizer electron</span>
+          </div>
+        </div>
+        <div class="acceleration-key"><b>How to read the speeding-up arrow:</b><span class="speed-dots">● → ● &nbsp;→&nbsp; ● &nbsp;&nbsp;→&nbsp;&nbsp; ●</span><span>The dots show the Xe⁺ ion at equal moments in time. Bigger spaces mean it travels farther during each moment, so its speed is increasing.</span></div>
+        <div class="grid-key"><span><i class="screen-swatch"></i>Blue screen grid</span><span><i class="accelerator-swatch"></i>Orange accelerator grid</span><span>Gap: <b id="gridGapReadout">10 mm</b></span><span>Electric field: <b id="gridFieldReadout">150.00 kV/m</b></span></div>
+        <div class="neutralizer-key"><i></i><span><b>Neutralizer:</b> the small device below the exhaust adds green electrons to the positive ion beam. This keeps the spacecraft and exhaust electrically balanced so Xe⁺ is not pulled back.</span></div>
+        <div class="transport">
+          <button id="runBtn" class="primary">▶ Run</button>
+          <button id="stepBtn">Step</button>
+          <button id="resetBtn">Reset</button>
+          <label class="toggle"><input id="fieldToggle" type="checkbox" checked="checked"><span></span>Field vectors</label>
+          <label class="toggle"><input id="trailToggle" type="checkbox" checked="checked"><span></span>Ion trails</label>
+        </div>
+      </div>
+
+      <aside class="controls-panel">
+        <div class="panel-heading compact">
+          <div><p class="kicker">Mission control</p><h2>Rocket settings</h2></div>
+          <button id="defaultsBtn" class="text-btn">Restore defaults</button>
+        </div>
+
+        <div class="junior-guide" aria-label="How to use the controls">
+          <strong>How to explore</strong>
+          <div><span>1</span> Press the blue Run button.</div>
+          <div><span>2</span> Drag one slider.</div>
+          <div><span>3</span> Watch the rocket picture change.</div>
+          <div><span>4</span> Compare the number beside the action.</div>
+          <p id="changeMessage" aria-live="polite">Try the ⚡ Ion push power slider first!</p>
+        </div>
+
+        <div class="control-group">
+          <label for="ionSpecies">Which gas should the rocket use?</label>
+          <select id="ionSpecies">
+            <option value="xenon" selected="selected">Xenon (Xe⁺)</option>
+            <option value="krypton">Krypton (Kr⁺)</option>
+            <option value="argon">Argon (Ar⁺)</option>
+          </select>
+          <small>Different gases have different atom masses, so they leave the engine at different speeds.</small>
+        </div>
+
+        <div class="slider-control">
+          <div><label for="voltage">⚡ Ion push power <em>(voltage)</em></label><output id="voltageOut">1,500 V</output></div>
+          <input id="voltage" type="range" min="250" max="5000" step="50" value="1500">
+          <small><b>What it changes:</b> How hard the electric field pushes each ion.</small>
+          <small class="slider-result">Slide right → ions fly out faster → more thrust.</small>
+        </div>
+        <div class="slider-control">
+          <div><label for="spacing">↔️ Space between grids <em>(grid gap)</em></label><output id="spacingOut">10 mm</output></div>
+          <input id="spacing" type="range" min="2" max="30" step="1" value="10">
+          <small><b>What it changes:</b> The visible distance between the two metal grids and the field strength, E = ΔV/d.</small>
+          <small class="slider-result reverse">Slide right → grids move apart → weaker field. At the same voltage, the ideal exit speed stays the same because the ion accelerates across a longer distance.</small>
+        </div>
+        <div class="slider-control">
+          <div><label for="massFlow">💨 Gas amount <em>(mass flow)</em></label><output id="massFlowOut">2.00 mg/s</output></div>
+          <input id="massFlow" type="range" min="0.1" max="8" step="0.1" value="2">
+          <small><b>What it changes:</b> How much gas enters the engine each second.</small>
+          <small class="slider-result">Slide right → more ions leave each second → more thrust.</small>
+        </div>
+        <div class="slider-control">
+          <div><label for="efficiency">🎯 Useful ion beam <em>(efficiency)</em></label><output id="efficiencyOut">70%</output></div>
+          <input id="efficiency" type="range" min="30" max="95" step="1" value="70">
+          <small><b>What it changes:</b> How much of the gas makes a useful, straight beam.</small>
+          <small class="slider-result">Slide right → less is wasted → more useful thrust.</small>
+        </div>
+        <div class="slider-control">
+          <div><label for="magneticField">🧲 Electron loop power <em>(magnetic field)</em></label><output id="magneticFieldOut">0.020 T</output></div>
+          <input id="magneticField" type="range" min="0" max="0.08" step="0.005" value="0.02">
+          <small><b>What it changes:</b> How strongly a moving electron is turned sideways. The magnetic field changes its direction, creating a curved path; it does not create the ion by itself.</small>
+          <small class="slider-result">Slide right → stronger sideways turning → tighter circles → more time inside → more chances to hit xenon.</small>
+          <small class="model-note">Teaching-model note: collision frequency is shown qualitatively, not calculated as an exact real-world rate. The displayed orbit radius assumes a representative 25 eV electron.</small>
+        </div>
+
+        <hr>
+        <div class="control-group two-col">
+          <label>🚀 Rocket mass<small>Heavier rockets speed up more slowly.</small><input id="craftMass" type="number" min="50" max="10000" value="500"><span>kg</span></label>
+          <label>⏱️ Push time<small>More days means a bigger speed change.</small><input id="burnDays" type="number" min="0.1" max="365" step="0.1" value="30"><span>days</span></label>
+        </div>
+      </aside>
+    </section>
+
+    <section class="story-panel" aria-label="How the ion rocket works">
+      <div class="story-intro">
+        <p class="kicker">What is actually happening?</p>
+        <h2>A rocket engine that pushes with electrically accelerated atoms</h2>
+        <p>A chemical rocket creates a large force for a short time. This ion engine creates a tiny force, but it can keep pushing for weeks or months in space. That long burn gradually builds a large change in velocity.</p>
+        <p class="plasma-definition"><b>Plasma</b> is a gas containing freely moving positive ions and electrons. The ionization chamber turns some of the neutral gas into plasma.</p>
+      </div>
+      <div class="process-flow">
+        <article><span>1</span><strong>Feed xenon</strong><p>Neutral xenon gas enters the circular ionization chamber.</p></article>
+        <article><span>2</span><strong>Confine electrons and ionize</strong><p>The magnetic force bends fast electrons into circular paths. Repeated collisions knock electrons from neutral xenon: e⁻ + Xe → Xe⁺ + 2e⁻.</p></article>
+        <article><span>3</span><strong>Accelerate between the grids</strong><p>The electric field exists mainly between the positive screen grid and negative accelerator grid. Xe⁺ gains speed while crossing that gap.</p></article>
+        <article><span>4</span><strong>Produce thrust</strong><p>The ions shoot backward at tens of kilometers per second. Conservation of momentum pushes the spacecraft forward.</p></article>
+        <article><span>5</span><strong>Neutralize the plume</strong><p>Electrons are added to the outgoing beam so the spacecraft does not build up a large negative charge.</p></article>
+      </div>
+      <section class="ionization-lesson" aria-labelledby="ionizationTitle">
+        <div class="lesson-heading">
+          <p class="kicker">Zoom in: no chemistry knowledge needed</p>
+          <h3 id="ionizationTitle">How does an ordinary gas atom become a positive ion?</h3>
+          <p>An <b>ion</b> is simply an atom whose positive and negative charges no longer balance.</p>
+        </div>
+        <div class="atom-steps">
+          <article><span>1</span><div class="mini-atom neutral"><i>+</i><b>−</b><b>−</b></div><strong>Start neutral</strong><p>The center contains positive protons. Negative electrons are around it. The atom has equal positive and negative charge, so its total charge is zero.</p></article>
+          <article><span>2</span><div class="collision-icon"><i>e⁻</i><b>→</b><div class="mini-atom neutral"><i>+</i><b>−</b><b>−</b></div></div><strong>A fast electron hits</strong><p>An electron moving through the chamber collides with the atom and transfers some of its energy.</p></article>
+          <article><span>3</span><div class="collision-icon knock"><div class="mini-atom ion"><i>+</i><b>−</b></div><b>→</b><i>e⁻</i></div><strong>One electron is knocked away</strong><p>The collision gives one of the atom’s electrons enough energy to escape.</p></article>
+          <article><span>4</span><div class="mini-atom ion"><i>+</i><b>−</b><em>+1</em></div><strong>A positive ion remains</strong><p>The atom now has one more positive proton than negative electrons. Its net charge is +1, so it is written Xe⁺.</p></article>
+        </div>
+        <div class="equation-decoder">
+          <strong>Read the equation like a sentence:</strong>
+          <div class="equation">e⁻ <span>+</span> Xe <span>→</span> Xe⁺ <span>+</span> 2e⁻</div>
+          <div class="equation-parts">
+            <p><b>e⁻:</b> one fast incoming electron</p><p><b>Xe:</b> one neutral xenon atom</p><p><b>Xe⁺:</b> xenon missing one electron</p><p><b>2e⁻:</b> the incoming electron plus the electron it knocked out</p>
+          </div>
+        </div>
+        <div class="magnet-explainer">
+          <div><strong>Without a magnetic field</strong><span class="straight-path">e⁻ ─────────→</span><p>The electron keeps moving mostly straight and can quickly leave the chamber.</p></div>
+          <div><strong>With a magnetic field</strong><span class="curved-path">e⁻ ↻</span><p>The moving electron feels a force toward its side. Its direction keeps turning, creating a circular path in this top view.</p></div>
+          <div><strong>Why this helps</strong><span class="more-hits">e⁻ ↻ ·Xe ·Xe ·Xe</span><p>The longer curved path gives the electron more opportunities to collide with gas atoms.</p></div>
+          <p class="magnet-note"><b>Important:</b> The magnetic field mainly changes the electron’s direction, not its speed. A real three-dimensional path can be a spiral. This simulation shows the circular part from above. The orbit-radius number uses a representative electron energy of 25 eV, and the collision frequency is a qualitative teaching cue.</p>
+        </div>
+        <div class="collision-explanation">
+          <strong>Why do repeated collision chances help?</strong>
+          <p>An electron may miss an atom on one trip across the chamber. The magnetic field curves its path and keeps it inside longer. A longer path gives it more chances to collide with different xenon atoms. The magnet does not create the ion—the collision does.</p>
+        </div>
+        <p class="presentation-line"><b>Easy presentation line:</b> “The magnetic field gives moving electrons a sideways force, so their direction keeps turning into a curved path. This keeps them inside the chamber longer. When a fast electron hits a neutral xenon atom hard enough, it knocks one electron away. The xenon is then missing a negative charge, so it becomes a positive Xe⁺ ion.”</p>
+      </section>
+      <div class="cause-grid">
+        <div><b>Increase voltage</b><span>Faster ions → more exhaust velocity and thrust</span></div>
+        <div><b>Increase mass flow</b><span>More ions expelled each second → more thrust</span></div>
+        <div><b>Increase spacecraft mass</b><span>The same thrust produces less acceleration</span></div>
+        <div><b>Increase burn time</b><span>The small acceleration acts longer → larger Δv</span></div>
+      </div>
+    </section>
+
+    <section class="results" aria-label="Calculated performance">
+      <div class="section-title"><div><p class="kicker">Calculated performance</p><h2>What the settings produce</h2></div><p>Values update instantly from the Physics 2211 model.</p></div>
+      <div class="metric-grid">
+        <article><p>Electric field</p><strong id="electricField">150.00 kV/m</strong><small>E = ΔV / d</small></article>
+        <article><p>Ion exhaust velocity</p><strong id="exhaustVelocity">47.0 km/s</strong><small>qΔV = ½mv²</small></article>
+        <article class="accent"><p>Thrust</p><strong id="thrust">65.74 mN</strong><small>F = ηṁvₑ</small></article>
+        <article><p>Specific impulse</p><strong id="specificImpulse">4,788 s</strong><small>Isp = vₑ / g₀</small></article>
+        <article><p>Spacecraft acceleration</p><strong id="acceleration">1.315e-4 m/s²</strong><small>a = F / M</small></article>
+        <article class="accent2"><p>Velocity gained</p><strong id="deltaV">340.77 m/s</strong><small>Δv ≈ at</small></article>
+        <article><p>Propellant consumed</p><strong id="propellant">5.18 kg</strong><small>m = ṁt</small></article>
+        <article><p>Distance added</p><strong id="distance">441.64 kkm</strong><small>Δx = ½at²</small></article>
+      </div>
+    </section>
+
+    <section class="analysis-grid">
+      <article class="chart-card">
+        <div class="panel-heading compact"><div><p class="kicker">Mission analysis</p><h2>Velocity gained over time</h2></div><span id="chartRange">30.0-day burn</span></div>
+        <canvas id="chartCanvas" width="1169" height="375" aria-label="Velocity gained over time graph"></canvas>
+      </article>
+      <article class="physics-card">
+        <p class="kicker">Model walkthrough</p>
+        <h2>From voltage to spacecraft motion</h2>
+        <ol>
+          <li><span>01</span><div><strong>Create the field</strong><p>Voltage across separated grids produces an electric field: <b>E = ΔV/d</b>.</p></div></li>
+          <li><span>02</span><div><strong>Accelerate the ions</strong><p>Electrical potential energy becomes kinetic energy: <b>qΔV = ½mv²</b>.</p></div></li>
+          <li><span>03</span><div><strong>Generate thrust</strong><p>The outgoing ion momentum pushes the spacecraft forward: <b>F = ηṁvₑ</b>.</p></div></li>
+          <li><span>04</span><div><strong>Build velocity</strong><p>Small acceleration applied for days creates meaningful mission Δv.</p></div></li>
+        </ol>
+        <p class="assumption"><strong>Model assumption:</strong> spacecraft mass is treated as constant during the burn. The magnetic field confines chamber electrons; the accelerating grids provide the modeled ion exhaust velocity and thrust.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer><span>Ion Explorers Mission Simulator</span><span>Physics 2211 · Aerospace Engineering Adventure</span></footer>
+  <script>
+const $=id=>document.getElementById(id);
+const constants={e:1.602176634e-19,amu:1.6605390666e-27,g0:9.80665,me:9.1093837015e-31};
+const ions={xenon:{name:'Xe⁺',amu:131.293,color:'#42d9ff'},krypton:{name:'Kr⁺',amu:83.798,color:'#8d87ff'},argon:{name:'Ar⁺',amu:39.948,color:'#55e6a5'}};
+const controls=['ionSpecies','voltage','spacing','massFlow','efficiency','magneticField','craftMass','burnDays'];
+let running=false,view='thruster',particles=[],stars=[],last=0,phase=0;
+const sim=$('simCanvas'),ctx=sim.getContext('2d'),chart=$('chartCanvas'),g=chart.getContext('2d');
+
+function values(){return{ion:ions[$('ionSpecies').value],V:+$('voltage').value,d:+$('spacing').value/1000,mdot:+$('massFlow').value*1e-6,eta:+$('efficiency').value/100,B:+$('magneticField').value,M:Math.max(1,+$('craftMass').value||500),days:Math.max(.01,+$('burnDays').value||30)}}
+function calculate(){const x=values(),m=x.ion.amu*constants.amu,E=x.V/x.d,ve=Math.sqrt(2*constants.e*x.V/m),F=x.eta*x.mdot*ve,a=F/x.M,t=x.days*86400,electronEnergy=25,electronSpeed=Math.sqrt(2*electronEnergy*constants.e/constants.me),electronRadius=x.B?constants.me*electronSpeed/(constants.e*x.B):Infinity;return{...x,m,E,ve,F,a,t,Isp:ve/constants.g0,dv:a*t,prop:x.mdot*t,dist:.5*a*t*t,electronEnergy,electronSpeed,electronRadius}}
+const fmt=(n,d=2)=>n.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
+function engineering(n,unit){const a=Math.abs(n);if(a>=1e9)return`${fmt(n/1e9,2)} G${unit}`;if(a>=1e6)return`${fmt(n/1e6,2)} M${unit}`;if(a>=1e3)return`${fmt(n/1e3,2)} k${unit}`;if(a<.001&&a>0)return`${fmt(n*1e6,2)} µ${unit}`;if(a<1)return`${fmt(n*1e3,2)} m${unit}`;return`${fmt(n,2)} ${unit}`}
+function update(){const p=calculate();$('voltageOut').textContent=`${fmt(p.V,0)} V`;$('spacingOut').textContent=`${fmt(p.d*1000,0)} mm`;$('massFlowOut').textContent=`${fmt(p.mdot*1e6,2)} mg/s`;$('efficiencyOut').textContent=`${fmt(p.eta*100,0)}%`;$('magneticFieldOut').textContent=`${p.B.toFixed(3)} T`;$('gridGapReadout').textContent=`${fmt(p.d*1000,0)} mm`;$('gridFieldReadout').textContent=engineering(p.E,'V/m');$('electricField').textContent=engineering(p.E,'V/m');$('exhaustVelocity').textContent=`${fmt(p.ve/1000,1)} km/s`;$('thrust').textContent=engineering(p.F,'N');$('specificImpulse').textContent=`${fmt(p.Isp,0)} s`;$('acceleration').textContent=`${p.a.toExponential(3)} m/s²`;$('deltaV').textContent=engineering(p.dv,'m/s');$('propellant').textContent=engineering(p.prop,'kg');$('distance').textContent=engineering(p.dist/1000,'km');$('chartRange').textContent=`${fmt(p.days,1)}-day burn`;drawChart(p);particles=[]}
+
+function resizeCanvas(){const r=sim.getBoundingClientRect(),ratio=devicePixelRatio||1;if(sim.width!==Math.round(r.width*ratio)||sim.height!==Math.round(r.height*ratio)){sim.width=Math.round(r.width*ratio);sim.height=Math.round(r.height*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0)}
+function seedStars(w,h){if(stars.length)return;for(let i=0;i<90;i++)stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.2,a:Math.random()*.7+.2})}
+function spawn(w,h,p){const useful=Math.random()<p.eta;particles.push({x:w*.43,y:h*(.43+Math.random()*.14),vx:16+Math.random()*8,vy:useful?(Math.random()-.5)*5:(Math.random()-.5)*34,life:0,useful,color:useful?p.ion.color:'#7d8792',trail:[]})}
+function drawArrow(x1,y1,x2,y2,color){ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-6*Math.cos(a-.45),y2-6*Math.sin(a-.45));ctx.lineTo(x2-6*Math.cos(a+.45),y2-6*Math.sin(a+.45));ctx.fill()}
+function drawThruster(w,h,dt){
+  const p=calculate(),neutralName=p.ion.name.replace('⁺',''),cy=h*.52,voltageNorm=(p.V-250)/4750,gapNorm=(p.d-.002)/.028,flowNorm=(p.mdot*1e6-.1)/7.9,fieldNorm=Math.max(0,Math.min(1,(Math.log10(p.E)-Math.log10(250/.03))/(Math.log10(5000/.002)-Math.log10(250/.03)))),gx1=w*.54,gx2=gx1+w*(.055+gapNorm*.095),chamber={x:w*.10,y:h*.27,w:w*.40,h:h*.50};
+  ctx.fillStyle='#030811';ctx.fillRect(0,0,w,h);
+  const glow=ctx.createRadialGradient(w*.43,cy,18,w*.43,cy,w*.48);glow.addColorStop(0,'rgba(20,77,130,.30)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+
+  // The two physical regions are intentionally separated by color, spacing, and labels.
+  ctx.fillStyle='#11263a';ctx.fillRect(chamber.x,chamber.y,chamber.w,chamber.h);ctx.strokeStyle='#4c789e';ctx.lineWidth=2;ctx.strokeRect(chamber.x,chamber.y,chamber.w,chamber.h);
+  ctx.fillStyle=`rgba(255,157,61,${.04+fieldNorm*.12})`;ctx.fillRect(gx1-w*.015,chamber.y,(gx2-gx1)+w*.03,chamber.h);ctx.strokeStyle=`rgba(255,190,100,${.25+fieldNorm*.55})`;ctx.strokeRect(gx1-w*.015,chamber.y,(gx2-gx1)+w*.03,chamber.h);
+
+  // Xenon feed and neutral atoms inside the ionization chamber.
+  ctx.strokeStyle='#89a2ba';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(w*.035,cy);ctx.lineTo(chamber.x,cy);ctx.stroke();
+  const gasDots=Math.round(3+flowNorm*9);for(let i=0;i<gasDots;i++){const x=chamber.x+w*(.035+(i%3)*.055),y=chamber.y+h*(.12+Math.floor(i/3)*.095);ctx.fillStyle='#aab7c4';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dce7f1';ctx.font='8px system-ui';ctx.fillText(neutralName,x-5,y+3)}
+
+  // Magnetic confinement: electrons follow closed circular paths because q(v × B) is perpendicular to v.
+  const orbitCx=chamber.x+chamber.w*.64,orbitCy=cy,orbitScale=p.B?Math.max(18,Math.min(48,32*(.02/p.B))):50;
+  ctx.strokeStyle=p.B?'rgba(255,157,61,.48)':'rgba(255,157,61,.24)';ctx.setLineDash([4,4]);ctx.beginPath();
+  if(p.B)ctx.ellipse(orbitCx,orbitCy,orbitScale,orbitScale*.62,0,0,Math.PI*2);else{ctx.moveTo(orbitCx-75,orbitCy);ctx.lineTo(orbitCx+75,orbitCy)}ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<4;i++){const angle=phase*(1.2+p.B*85)+i*Math.PI/2,ex=p.B?orbitCx+Math.cos(angle)*orbitScale:orbitCx-70+((phase*55+i*36)%140),ey=p.B?orbitCy+Math.sin(angle)*orbitScale*.62:orbitCy+(i-1.5)*9;ctx.fillStyle='#ff9d3d';ctx.shadowColor='#ff9d3d';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(ex,ey,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
+  if(running)phase+=dt;
+
+  // Animated collision: an energetic electron knocks an electron from Xe, creating Xe+ and two free electrons.
+  const collisionRate=p.B===0?.16:.35+Math.min(.95,p.B/.08)*1.4,cycle=(phase*collisionRate)%1,hitX=chamber.x+chamber.w*.72,hitY=cy;
+  const beforeHit=cycle<.45,burst=beforeHit?0:Math.min((cycle-.45)/.35,1),incomingX=hitX-76+Math.min(cycle/.45,1)*70;
+  ctx.strokeStyle='rgba(120,160,194,.55)';ctx.beginPath();ctx.arc(hitX,hitY,13,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=beforeHit?'#aab7c4':p.ion.color;ctx.shadowColor=beforeHit?'#aab7c4':p.ion.color;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(hitX,hitY,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='700 7px system-ui';ctx.fillText(beforeHit?neutralName:p.ion.name,hitX-6,hitY+3);
+  if(beforeHit){for(let i=0;i<2;i++){const a=phase*2+i*Math.PI,ex=hitX+Math.cos(a)*13,ey=hitY+Math.sin(a)*13;ctx.fillStyle='#ff9d3d';ctx.beginPath();ctx.arc(ex,ey,2.5,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#ff9d3d';ctx.beginPath();ctx.arc(incomingX,hitY,3.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dfe9f3';ctx.font='8px system-ui';ctx.fillText('fast e⁻',incomingX-12,hitY-8);ctx.fillText('neutral atom',hitX-22,hitY+27)}
+  else{ctx.strokeStyle=`rgba(255,220,120,${1-burst})`;ctx.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(hitX,hitY);ctx.lineTo(hitX+Math.cos(a)*18*burst,hitY+Math.sin(a)*18*burst);ctx.stroke()}const out1={x:hitX+10+burst*27,y:hitY-7-burst*17},out2={x:hitX-5+burst*22,y:hitY+8+burst*18};ctx.fillStyle='#ff9d3d';ctx.beginPath();ctx.arc(out1.x,out1.y,3,0,Math.PI*2);ctx.arc(out2.x,out2.y,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dfe9f3';ctx.font='8px system-ui';ctx.fillText('incoming e⁻ continues',out1.x-10,out1.y-7);ctx.fillText('knocked-out e⁻',out2.x-8,out2.y+12);ctx.fillStyle=p.ion.color;ctx.font='700 8px system-ui';ctx.fillText(`${p.ion.name}: one e⁻ missing`,hitX-25,hitY+29)}
+
+  // Positive screen grid and negative accelerator grid. Electric field and acceleration exist between them.
+  ctx.strokeStyle='#56d8ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(gx1,chamber.y+h*.02);ctx.lineTo(gx1,chamber.y+chamber.h-h*.02);ctx.stroke();
+  ctx.strokeStyle='#ff9d3d';ctx.beginPath();ctx.moveTo(gx2,chamber.y+h*.04);ctx.lineTo(gx2,chamber.y+chamber.h-h*.04);ctx.stroke();
+  if($('fieldToggle').checked){const arrowRows=3+Math.round(fieldNorm*3);for(let i=0;i<arrowRows;i++){const y=chamber.y+h*(.10+i*(.34/Math.max(1,arrowRows-1)));drawArrow(gx1+6,y,gx2-7,y,`rgba(77,150,255,${.30+fieldNorm*.68})`)}}
+  // A tapered arrow grows toward the exit; equal-time ion positions spread farther apart.
+  const cueY=cy-h*.135,startX=gx1+7,endX=gx2-7,arrowHead=Math.min(15,(endX-startX)*.25),speedGradient=ctx.createLinearGradient(startX,0,endX,0);speedGradient.addColorStop(0,'rgba(66,217,255,.30)');speedGradient.addColorStop(1,'rgba(66,217,255,1)');ctx.fillStyle=speedGradient;ctx.shadowColor=p.ion.color;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(startX,cueY-2);ctx.lineTo(endX-arrowHead,cueY-7);ctx.lineTo(endX-arrowHead,cueY-12);ctx.lineTo(endX,cueY);ctx.lineTo(endX-arrowHead,cueY+12);ctx.lineTo(endX-arrowHead,cueY+7);ctx.lineTo(startX,cueY+2);ctx.closePath();ctx.fill();ctx.shadowBlur=0;[.05,.20,.48,.88].forEach((f,i)=>{const x=startX+(endX-startX)*f;ctx.fillStyle='#e9fbff';ctx.strokeStyle=p.ion.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,cueY,2.5+i*.65,0,Math.PI*2);ctx.fill();ctx.stroke()});
+
+  if(running&&Math.random()<.03+flowNorm*.55)spawn(w,h,p);
+  const accel=(110+p.V/9)*(.01/p.d);
+  particles.forEach(q=>{q.life+=dt;if(q.useful&&q.x>=gx1&&q.x<=gx2)q.vx+=accel*dt;if(!q.useful){q.vx*=.997;q.vy+=Math.sin(q.life*5)*8*dt}q.trail.push([q.x,q.y]);if(q.trail.length>18)q.trail.shift();q.x+=q.vx*dt;q.y+=q.vy*dt;if($('trailToggle').checked&&q.trail.length>1){ctx.strokeStyle=q.color+'55';ctx.beginPath();q.trail.forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.stroke()}ctx.shadowBlur=q.useful?12:0;ctx.shadowColor=q.color;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.useful?4:3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0});
+  particles=particles.filter(q=>q.x<w+20&&q.y>0&&q.y<h);
+
+  const plumeEnd=gx2+(w-gx2)*(.48+voltageNorm*.52),plume=ctx.createLinearGradient(gx2,0,plumeEnd,0);plume.addColorStop(0,`rgba(66,217,255,${.06+p.eta*.34+flowNorm*.12})`);plume.addColorStop(1,'rgba(66,217,255,0)');ctx.fillStyle=plume;ctx.beginPath();ctx.moveTo(gx2+5,cy-h*.10);ctx.lineTo(plumeEnd,cy-h*(.10+p.eta*.12+flowNorm*.07));ctx.lineTo(plumeEnd,cy+h*(.10+p.eta*.12+flowNorm*.07));ctx.lineTo(gx2+5,cy+h*.10);ctx.closePath();ctx.fill();
+  // External neutralizer cathode adds electrons to the positive exhaust beam.
+  const neutralizerX=gx2+w*.07,neutralizerY=cy+h*.19;ctx.fillStyle='#26394d';ctx.strokeStyle='#62f2b2';ctx.lineWidth=2;ctx.fillRect(neutralizerX-13,neutralizerY-7,26,14);ctx.strokeRect(neutralizerX-13,neutralizerY-7,26,14);ctx.fillStyle='#62f2b2';ctx.beginPath();ctx.arc(neutralizerX,neutralizerY,3,0,Math.PI*2);ctx.fill();for(let i=0;i<5;i++){const t=((phase*.45+i/5)%1),ex=neutralizerX+t*w*.11,ey=neutralizerY-t*h*.17;ctx.globalAlpha=running?.35+t*.65:.45;ctx.fillStyle='#62f2b2';ctx.shadowColor='#62f2b2';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(ex,ey,2.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}ctx.globalAlpha=1;
+
+  function dataBox(x,y,bw,title,lines,color){ctx.fillStyle='rgba(4,12,24,.90)';ctx.strokeStyle=color;ctx.lineWidth=1;ctx.fillRect(x,y,bw,54);ctx.strokeRect(x,y,bw,54);ctx.fillStyle=color;ctx.font='700 10px system-ui';ctx.fillText(title,x+7,y+14);ctx.fillStyle='#d8e6f4';ctx.font='10px system-ui';lines.forEach((line,i)=>ctx.fillText(line,x+7,y+29+i*14))}
+  dataBox(w*.105,h*.075,w*.285,'1  IONIZATION CHAMBER',[`B = ${p.B.toFixed(3)} T  •  rₑ (25 eV) = ${isFinite(p.electronRadius)?fmt(p.electronRadius*1000,2)+' mm':'not confined'}`,`e⁻ + ${neutralName} → ${p.ion.name} + 2e⁻`],'#ffb15b');
+  dataBox(w*.715,h*.075,w*.245,'3  EXIT / THRUST',[`${p.ion.name} speed = ${fmt(p.ve/1000,1)} km/s`,`Thrust = ${engineering(p.F,'N')}`],'#7cf0c8');
+  ctx.fillStyle='#9eb3ca';ctx.font='700 10px system-ui';ctx.fillText(`${neutralName} GAS FEED: ${fmt(p.mdot*1e6,1)} mg/s →`,w*.018,cy+h*.10);
+  ctx.fillStyle='#d8e6f4';ctx.font='700 11px system-ui';ctx.fillText(p.B?'Sideways magnetic force curves e⁻ path':'NO MAGNET: e⁻ continues straight',orbitCx-86,chamber.y+h*.085);ctx.fillStyle='#8fa6bc';ctx.font='9px system-ui';ctx.fillText(`curved path → more time inside → more ${neutralName} collisions → ${p.ion.name}`,chamber.x+w*.075,chamber.y+chamber.h-h*.035);
+  const usefulCount=Math.round(p.eta*10),meterX=w*.72,meterY=cy+h*.23;ctx.fillStyle='#c7d7e8';ctx.font='700 10px system-ui';ctx.fillText(`USEFUL BEAM: ${usefulCount} OF 10 IONS`,meterX,meterY);for(let i=0;i<10;i++){ctx.fillStyle=i<usefulCount?p.ion.color:'#59636f';ctx.beginPath();ctx.arc(meterX+i*13,meterY+16,4,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#7f92a8';ctx.font='9px system-ui';ctx.fillText('blue = useful beam   gray = scattered / wasted',meterX,meterY+34);
+}
+function drawMission(w,h,dt){const p=calculate();ctx.fillStyle='#02060d';ctx.fillRect(0,0,w,h);seedStars(w,h);stars.forEach(s=>{ctx.globalAlpha=s.a;ctx.fillStyle='#dceaff';ctx.fillRect(s.x,s.y,s.r,s.r)});ctx.globalAlpha=1;phase+=running?dt*Math.min(8,1+p.a*90000):0;const earthX=w*.14,earthY=h*.55,er=Math.min(w,h)*.15;const eg=ctx.createRadialGradient(earthX-er*.35,earthY-er*.4,3,earthX,earthY,er);eg.addColorStop(0,'#70d9ff');eg.addColorStop(.5,'#1762a5');eg.addColorStop(1,'#082545');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(earthX,earthY,er,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(74,174,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(earthX,earthY,w*.38,h*.32,-.12,0,Math.PI*2);ctx.stroke();const sx=w*.57+Math.min(w*.28,phase*3),sy=h*.46;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#b5c6d8';ctx.fillRect(-25,-10,50,20);ctx.fillStyle='#315c91';ctx.fillRect(-66,-18,34,36);ctx.fillRect(32,-18,34,36);ctx.fillStyle='#ff9d3d';ctx.beginPath();ctx.moveTo(-28,-7);ctx.lineTo(-58,0);ctx.lineTo(-28,7);ctx.fill();ctx.restore();drawArrow(w*.45,h*.72,w*.82,h*.72,'#42d9ff');ctx.fillStyle='#aabbd0';ctx.font='600 13px system-ui';ctx.fillText('CONTINUOUS LOW-THRUST BURN',w*.49,h*.79);ctx.fillStyle='#6f849c';ctx.font='12px system-ui';ctx.fillText(`Predicted Δv after ${fmt(p.days,1)} days: ${engineering(p.dv,'m/s')}`,w*.49,h*.85)}
+function frame(t){resizeCanvas();const w=sim.clientWidth,h=sim.clientHeight,dt=Math.min(.033,(t-last)/1000||0);last=t;view==='thruster'?drawThruster(w,h,dt):drawMission(w,h,dt);requestAnimationFrame(frame)}
+function drawChart(p){const r=chart.getBoundingClientRect(),ratio=devicePixelRatio||1,w=r.width||760,h=300;chart.width=w*ratio;chart.height=h*ratio;g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);const pad={l:58,r:24,t:18,b:42},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;g.strokeStyle='#20334c';g.lineWidth=1;g.font='11px system-ui';g.fillStyle='#70849c';for(let i=0;i<=4;i++){const y=pad.t+ph*i/4;g.beginPath();g.moveTo(pad.l,y);g.lineTo(w-pad.r,y);g.stroke();g.fillText(`${fmt(p.dv*(1-i/4),0)} m/s`,5,y+4)}for(let i=0;i<=5;i++){const x=pad.l+pw*i/5;g.fillText(`${fmt(p.days*i/5,0)} d`,x-8,h-16)}const grad=g.createLinearGradient(0,pad.t,0,pad.t+ph);grad.addColorStop(0,'rgba(66,217,255,.3)');grad.addColorStop(1,'rgba(66,217,255,0)');g.beginPath();for(let i=0;i<=60;i++){const x=pad.l+pw*i/60,y=pad.t+ph*(1-i/60);i?g.lineTo(x,y):g.moveTo(x,y)}g.lineTo(pad.l+pw,pad.t+ph);g.lineTo(pad.l,pad.t+ph);g.closePath();g.fillStyle=grad;g.fill();g.beginPath();for(let i=0;i<=60;i++){const x=pad.l+pw*i/60,y=pad.t+ph*(1-i/60);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle='#42d9ff';g.lineWidth=3;g.stroke();g.fillStyle='#42d9ff';g.beginPath();g.arc(pad.l+pw,pad.t,4,0,Math.PI*2);g.fill()}
+
+drawMission=function(w,h,dt){
+  const p=calculate();ctx.fillStyle='#02060d';ctx.fillRect(0,0,w,h);seedStars(w,h);
+  stars.forEach(s=>{ctx.globalAlpha=s.a;ctx.fillStyle='#dceaff';ctx.fillRect(s.x,s.y,s.r,s.r)});ctx.globalAlpha=1;
+  phase+=running?dt*Math.min(8,1+p.a*90000):0;
+  const earthX=w*.12,earthY=h*.62,er=Math.min(w,h)*.14;
+  const eg=ctx.createRadialGradient(earthX-er*.35,earthY-er*.4,3,earthX,earthY,er);eg.addColorStop(0,'#70d9ff');eg.addColorStop(.5,'#1762a5');eg.addColorStop(1,'#082545');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(earthX,earthY,er,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(74,174,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(earthX,earthY,w*.42,h*.32,-.12,0,Math.PI*2);ctx.stroke();
+  const sx=w*.57+Math.min(w*.25,phase*2.6),sy=h*.43,scale=Math.max(.7,Math.min(1.15,w/850));ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);
+  const plume=ctx.createLinearGradient(-130,0,-35,0);plume.addColorStop(0,'rgba(66,217,255,0)');plume.addColorStop(.65,'rgba(66,217,255,.35)');plume.addColorStop(1,'rgba(255,255,255,.9)');ctx.fillStyle=plume;ctx.beginPath();ctx.moveTo(-38,-12);ctx.lineTo(-145,-34);ctx.lineTo(-145,34);ctx.lineTo(-38,12);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f04a4e';ctx.strokeStyle='#ffcf47';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-38,-27);ctx.lineTo(40,-27);ctx.quadraticCurveTo(82,-22,106,0);ctx.quadraticCurveTo(82,22,40,27);ctx.lineTo(-38,27);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8d213c';ctx.fillRect(-48,-18,14,36);ctx.strokeRect(-48,-18,14,36);ctx.fillStyle='#42d9ff';ctx.beginPath();ctx.arc(-49,0,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#2b61d1';ctx.strokeStyle='#ffd34e';ctx.fillRect(-18,-70,68,36);ctx.strokeRect(-18,-70,68,36);ctx.fillRect(-18,34,68,36);ctx.strokeRect(-18,34,68,36);
+  ctx.strokeStyle='#6fa4dd';for(let x=-10;x<48;x+=14){ctx.beginPath();ctx.moveTo(x,-70);ctx.lineTo(x,-34);ctx.moveTo(x,34);ctx.lineTo(x,70);ctx.stroke()}
+  ctx.fillStyle='#ffd34e';ctx.fillRect(22,-13,44,26);ctx.fillStyle='#7be2ff';ctx.beginPath();ctx.arc(74,0,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#174b80';ctx.beginPath();ctx.arc(78,0,7,0,Math.PI*2);ctx.fill();ctx.restore();
+  drawArrow(w*.42,h*.76,w*.82,h*.76,'#42d9ff');ctx.fillStyle='#aabbd0';ctx.font='700 13px system-ui';ctx.fillText('FORWARD MOTION — REACTION TO IONS FIRED BACKWARD',w*.37,h*.83);ctx.fillStyle='#6f849c';ctx.font='12px system-ui';ctx.fillText(`Continuous thrust: ${engineering(p.F,'N')}  •  ${fmt(p.days,1)}-day Δv: ${engineering(p.dv,'m/s')}`,w*.41,h*.89);
+};
+
+const simpleMessages={
+  ionSpecies:'You changed the gas. Lighter gas atoms can leave the engine faster.',
+  voltage:'Watch the field arrows and plume: more voltage makes ions leave faster and increases thrust.',
+  spacing:'Watch the orange and blue grids move. A wider gap makes the electric field weaker, but the same voltage still gives each ideal ion the same total energy.',
+  massFlow:'Watch the xenon dots and beam: more gas sends more ions through the engine each second, so thrust increases.',
+  efficiency:'Watch the 10 dots: a higher percent turns more gray wasted ions into blue useful-beam ions.',
+  magneticField:'A magnetic field gives each moving electron a sideways force. That keeps turning its direction into a curved path, so it stays longer and gets more chances to hit xenon.',
+  craftMass:'A heavier rocket is harder to speed up with the same thrust.',
+  burnDays:'Pushing for more days gives the rocket a bigger change in speed.'
+};
+controls.forEach(id=>$(id).addEventListener('input',()=>{update();$('changeMessage').textContent=simpleMessages[id]}));
+document.querySelectorAll('.view-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view-btn').forEach(x=>x.classList.toggle('active',x===b));view=b.dataset.view;$('canvasLegend').style.display=view==='thruster'?'flex':'none';particles=[]});
+$('runBtn').onclick=()=>{running=!running;$('runBtn').textContent=running?'❚❚ Pause':'▶ Run';$('statusText').textContent=running?'Simulation running':'Simulation paused'};
+$('stepBtn').onclick=()=>{if(view==='thruster')spawn(sim.clientWidth,sim.clientHeight,calculate());else phase+=4};
+$('resetBtn').onclick=()=>{running=false;phase=0;particles=[];$('runBtn').textContent='▶ Run';$('statusText').textContent='Simulation reset'};
+$('defaultsBtn').onclick=()=>{Object.entries({ionSpecies:'xenon',voltage:1500,spacing:10,massFlow:2,efficiency:70,magneticField:.02,craftMass:500,burnDays:30}).forEach(([k,v])=>$(k).value=v);$('changeMessage').textContent='The starting settings are back. Try the ⚡ Ion push power slider!';update()};
+addEventListener('resize',()=>{stars=[];update()});update();requestAnimationFrame(frame);
+
+  </script>
+
+
+</body></html>
