@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Electrostatics Vector Simulator</title>
+<style>body{margin:0;padding:12px;background:#020617}@media (prefers-color-scheme:light){body{background:#f1f5f9}}</style>
+</head>
+<body>
+<div class="efield-sim"></div>
+<script>
+/* =====================================================================
+   2D ELECTROSTATICS VECTOR SIMULATOR - single-file version
+   Vanilla JavaScript, no outside dependencies.
+   Every element with class "efield-sim" gets its own independent simulator.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.EFieldSim) return;
+
+  var K = 8.98755e9, QS = 1e-9;
+  var WORLD_W = 10;
+  var STORE_KEY = 'efield_saved_runs';
+  var memStore = [];
+  var uid = 0;
+
+  var CSS = [
+    '.efs{--bg:#020617;--pn:#0f172a;--pn2:#1e293b;--bd:#334155;--tx:#e2e8f0;--mu:#94a3b8;--ac:#818cf8;--pos:#f43f5e;--neg:#38bdf8;--pr:#f59e0b;--fo:#10b981;',
+    'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);background:var(--bg);border-radius:12px;padding:10px;box-sizing:border-box;width:100%;max-width:1400px;margin:0 auto;font-size:13px;line-height:1.4}',
+    '.efs *{box-sizing:border-box}',
+    '.efs-hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 6px 10px;border-bottom:1px solid var(--pn2);margin-bottom:10px}',
+    '.efs-hd h2{margin:0;font-size:17px;font-weight:700;color:#a5b4fc}',
+    '.efs-hd p{margin:2px 0 0;font-size:12px;color:var(--mu)}',
+    '.efs-main{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr) minmax(200px,1fr);gap:10px}',
+    '@media (max-width:900px){.efs-main{grid-template-columns:1fr}.efs-col.efs-c{order:-1}}',
+    '.efs-col{display:flex;flex-direction:column;gap:10px;min-width:0}',
+    '.efs-pn{background:var(--pn);border:1px solid var(--pn2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}',
+    '.efs-pn h3{margin:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}',
+    '.efs-pn.efs-l-pr{border-left:4px solid var(--pr)}.efs-pn.efs-l-in{border-left:4px solid var(--neg)}',
+    '.efs-g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}',
+    '.efs button{font:inherit;font-size:12px;color:var(--tx);background:var(--pn2);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;cursor:pointer;min-height:32px}',
+    '.efs button:hover{background:#334155}',
+    '.efs button:focus-visible,.efs input:focus-visible,.efs select:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}',
+    '.efs button:disabled{opacity:.35;cursor:not-allowed}',
+    '.efs-tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}',
+    '.efs-tool .efs-ic{font-size:18px;font-weight:700;line-height:1}',
+    '.efs-tool[aria-pressed=true]{background:#312e81;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}',
+    '.efs-danger{background:#4c0519;border-color:#9f1239;color:#fecdd3}.efs-danger:hover{background:#881337}',
+    '.efs-go{background:#047857;border-color:#059669;color:#fff}.efs-go:hover{background:#059669}',
+    '.efs-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#cbd5e1}',
+    '.efs-row label{cursor:pointer;flex:1}',
+    '.efs input[type=number],.efs select{font:inherit;font-size:12px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:4px 6px}',
+    '.efs input[type=number]{width:70px;text-align:center}',
+    '.efs select{width:100%}',
+    '.efs input[type=range]{width:100%;accent-color:var(--neg)}',
+    '.efs input[type=checkbox]{width:16px;height:16px;accent-color:var(--ac)}',
+    '.efs-cv{position:relative;width:100%;aspect-ratio:4/3;background:#0b1120;border:1px solid var(--pn2);border-radius:10px;overflow:hidden}',
+    '@media (max-width:600px){.efs-cv{aspect-ratio:1/1}}',
+    '.efs-cv canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}',
+    '.efs-ov{position:absolute;background:rgba(15,23,42,.85);border:1px solid rgba(51,65,85,.7);border-radius:7px;padding:4px 8px;font-size:11px;color:#cbd5e1;pointer-events:none}',
+    '.efs-ov b.p{color:var(--pos)}.efs-ov b.n{color:var(--neg)}',
+    '.efs-box{background:var(--bg);border:1px solid var(--pn2);border-radius:7px;padding:7px}',
+    '.efs-box small{display:block;font-size:10px;color:var(--mu)}',
+    '.efs-mono{font-family:ui-monospace,Consolas,monospace;font-weight:600}',
+    '.efs-runs{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto}',
+    '.efs-run{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--pn2);border-radius:7px;padding:6px;font-size:12px}',
+    '.efs-run small{display:block;color:var(--mu);font-size:10px}',
+    '.efs-empty{font-size:12px;color:#64748b;font-style:italic;text-align:center;padding:10px}',
+    '.efs-modal{position:absolute;inset:0;background:rgba(2,6,23,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}',
+    '.efs-modal[hidden]{display:none}',
+    '.efs-dlg{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:10px}',
+    '.efs-dlg h3{margin:0;font-size:15px}',
+    '.efs-eq{font-family:ui-monospace,Consolas,monospace;text-align:center;background:var(--bg);padding:8px;border-radius:6px;margin:6px 0}',
+    '.efs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+    '.efs-wrap{position:relative}',
+    '@media (prefers-color-scheme:light){.efs{--bg:#f8fafc;--pn:#ffffff;--pn2:#e2e8f0;--bd:#cbd5e1;--tx:#0f172a;--mu:#475569}',
+    '.efs-hd h2{color:#4338ca}.efs-row{color:#334155}.efs button:hover{background:#cbd5e1}',
+    '.efs-tool[aria-pressed=true]{background:#e0e7ff}.efs-danger{background:#ffe4e6;border-color:#fda4af;color:#9f1239}.efs-danger:hover{background:#fecdd3}}'
+  ].join('');
+  function injectCSS() {
+    if (document.getElementById('efs-style')) return;
+    var s = document.createElement('style'); s.id = 'efs-style'; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  function html(p) {
+    return '' +
+    '<div class="efs-wrap">' +
+    '<div class="efs-hd"><div><h2>2D Electrostatics Vector Simulator</h2>' +
+    '<p>Coulomb\u2019s law field vectors, test-charge probe and potential map</p></div>' +
+    '<div class="efs-g2" style="grid-template-columns:auto auto"><button type="button" data-a="formulas">\u221A Math formulas</button></div></div>' +
+
+    '<div class="efs-main">' +
+    '<div class="efs-col">' +
+      '<div class="efs-pn"><h3>Interactive palette</h3>' +
+        '<div class="efs-g2" role="group" aria-label="Tool">' +
+          '<button type="button" class="efs-tool" data-tool="proton" aria-pressed="true"><span class="efs-ic" style="color:var(--pos)">\u2295</span>Add positive</button>' +
+          '<button type="button" class="efs-tool" data-tool="electron" aria-pressed="false"><span class="efs-ic" style="color:var(--neg)">\u2296</span>Add negative</button>' +
+          '<button type="button" class="efs-tool" data-tool="probe" aria-pressed="false"><span class="efs-ic" style="color:var(--pr)">\u25CE</span>Place probe</button>' +
+          '<button type="button" class="efs-tool" data-tool="select" aria-pressed="false"><span class="efs-ic">\u2725</span>Move</button>' +
+        '</div>' +
+        '<div class="efs-row"><label for="' + p + 'mag">Charge size (nC)</label><input type="number" id="' + p + 'mag" value="1" step="0.5" min="0.5" max="10"></div>' +
+      '</div>' +
+      '<div class="efs-pn"><h3>Display</h3>' +
+        chk(p, 'grid', 'Coordinate grid') + chk(p, 'field', 'E-field vectors') + chk(p, 'volt', 'Potential (voltage) map') +
+        chk(p, 'force', 'Force on probe') + chk(p, 'labels', 'Field magnitude labels') +
+        '<div class="efs-row"><label for="' + p + 'dens">Arrow spacing</label><span data-o="dens">24 px</span></div>' +
+        '<input type="range" id="' + p + 'dens" min="16" max="48" step="4" value="24">' +
+      '</div>' +
+      '<div class="efs-pn"><h3>Quick presets</h3>' +
+        '<div class="efs-g2"><button type="button" data-preset="dipole">Dipole</button><button type="button" data-preset="quadrupole">Quadrupole</button>' +
+        '<button type="button" data-preset="capacitor">Parallel plates</button><button type="button" data-preset="line">Charged line</button></div>' +
+        '<button type="button" class="efs-danger" data-a="clear">Clear all charges</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="efs-col efs-c">' +
+      '<div class="efs-cv"><canvas aria-label="Simulation area. Click to add charges or move the probe, depending on the selected tool." role="img"></canvas>' +
+        '<div class="efs-ov" style="top:8px;left:8px">Positive: <b class="p" data-o="np">0</b> &nbsp;|&nbsp; Negative: <b class="n" data-o="nn">0</b></div>' +
+        '<div class="efs-ov" style="bottom:8px;right:8px">Drag on the canvas, or use the Inspector sliders</div>' +
+      '</div>' +
+      '<p class="efs-sr" aria-live="polite" data-o="live"></p>' +
+    '</div>' +
+    '<div class="efs-col">' +
+      '<div class="efs-pn efs-l-pr"><div class="efs-row"><h3>Test charge probe</h3>' +
+        '<span><label for="' + p + 'qt">q =</label> <input type="number" id="' + p + 'qt" value="1" step="0.5" style="width:56px"> nC</span></div>' +
+        '<div class="efs-g2"><div class="efs-box"><small>Electric potential</small><span class="efs-mono" style="color:var(--pr)" data-o="V">0 V</span></div>' +
+        '<div class="efs-box"><small>Field magnitude |E|</small><span class="efs-mono" style="color:var(--ac)" data-o="E">0 N/C</span></div></div>' +
+        '<div class="efs-box"><div class="efs-row"><span>Electric force |F|</span><span class="efs-mono" style="color:var(--fo)" data-o="F">0 \u00B5N</span></div>' +
+        '<div class="efs-g2 efs-mono" style="font-weight:400;font-size:11px"><span>F<sub>x</sub>: <span data-o="Fx">0</span> \u00B5N</span><span>F<sub>y</sub>: <span data-o="Fy">0</span> \u00B5N</span></div></div>' +
+      '</div>' +
+      '<div class="efs-pn efs-l-in"><h3><label for="' + p + 'sel">Item inspector</label></h3>' +
+        '<select id="' + p + 'sel"></select>' +
+        '<div class="efs-row"><label for="' + p + 'x">x position</label><span data-o="x">0.00 m</span></div>' +
+        '<input type="range" id="' + p + 'x" min="-5" max="5" step="0.1" value="0">' +
+        '<div class="efs-row"><label for="' + p + 'y">y position</label><span data-o="y">0.00 m</span></div>' +
+        '<input type="range" id="' + p + 'y" min="-3.5" max="3.5" step="0.1" value="0">' +
+        '<button type="button" class="efs-danger" data-a="del" disabled>Delete selected charge</button>' +
+      '</div>' +
+      '<div class="efs-pn"><div class="efs-row"><h3>Saved setups</h3><button type="button" class="efs-go" data-a="save">+ Save</button></div>' +
+        '<div class="efs-runs" data-o="runs"></div></div>' +
+    '</div>' +
+    '</div>' +
+
+    '<div class="efs-modal" data-m="formulas" hidden role="dialog" aria-modal="true" aria-label="Formulas">' +
+      '<div class="efs-dlg"><div class="efs-row"><h3>Physics behind the simulator</h3><button type="button" data-a="close">\u2715 Close</button></div>' +
+      '<div><b>1. Electric field (superposition of Coulomb fields)</b><div class="efs-eq">E(r) = \u03A3 k q<sub>i</sub> / |r \u2212 r<sub>i</sub>|\u00B2 \u00B7 r\u0302<sub>i</sub></div>' +
+      '<small style="color:var(--mu)">r\u0302<sub>i</sub> points from charge i toward the point r; k = 8.99\u00D710\u2079 N\u00B7m\u00B2/C\u00B2.</small></div>' +
+      '<div><b>2. Electric potential</b><div class="efs-eq">V(r) = \u03A3 k q<sub>i</sub> / |r \u2212 r<sub>i</sub>|</div></div>' +
+      '<div><b>3. Force on the test charge</b><div class="efs-eq">F = q<sub>test</sub> E</div></div>' +
+      '<small style="color:var(--mu)">Arrow lengths use a logarithmic scale so both weak and strong fields stay visible. Charges are treated as points in a 2D plane.</small>' +
+      '</div></div>' +
+    '</div>';
+  }
+  function chk(p, k, lab) {
+    return '<div class="efs-row"><label for="' + p + k + '">' + lab + '</label><input type="checkbox" id="' + p + k + '" data-s="' + k + '" checked></div>';
+  }
+
+  function loadRuns() {
+    try { var s = window.localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : []; } catch (e) { return memStore.slice(); }
+  }
+  function saveRuns(r) {
+    memStore = r.slice();
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(r)); } catch (e) { }
+  }
+
+  function mount(root) {
+    if (!root || root.__efs) return;
+    injectCSS();
+    var p = 'efs' + (++uid) + '-';
+    root.__efs = true;
+    root.classList.add('efs');
+    root.innerHTML = html(p);
+
+    function $(sel) { return root.querySelector(sel); }
+    function out(k) { return root.querySelector('[data-o="' + k + '"]'); }
+    var canvas = $('canvas'), ctx = canvas.getContext('2d');
+    var W = 0, H = 0, dpr = 1;
+    var charges = [], probe = { x: 0, y: 0 };
+    var tool = 'proton', drag = -1, dragProbe = false, sel = 'probe', qTest = 1;
+    var S = { grid: true, field: true, volt: true, force: true, labels: true, dens: 24 };
+    var dirty = true, heat = null;
+
+    function scale() { return W / WORLD_W; }
+    function w2c(x, y) { var s = scale(); return { x: W / 2 + x * s, y: H / 2 - y * s }; }
+    function c2w(x, y) { var s = scale(); return { x: (x - W / 2) / s, y: -(y - H / 2) / s }; }
+    function yMax() { return (H / 2) / scale(); }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    function resize() {
+      var r = canvas.getBoundingClientRect();
+      dpr = window.devicePixelRatio || 1;
+      W = Math.max(50, r.width); H = Math.max(50, r.height);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var ys = $('#' + p + 'y'), ym = Math.floor(yMax() * 10) / 10;
+      ys.min = -ym; ys.max = ym;
+      heat = null; dirty = true;
+    }
+
+    function fieldAt(x, y) {
+      var Ex = 0, Ey = 0, V = 0;
+      for (var i = 0; i < charges.length; i++) {
+        var q = charges[i], dx = x - q.x, dy = y - q.y, r2 = dx * dx + dy * dy;
+        if (r2 < 0.0025) continue;
+        var r = Math.sqrt(r2), kq = K * q.q * QS, e = kq / r2;
+        Ex += e * dx / r; Ey += e * dy / r; V += kq / r;
+      }
+      return { Ex: Ex, Ey: Ey, E: Math.sqrt(Ex * Ex + Ey * Ey), V: V };
+    }
+
+    function drawHeat() {
+      if (!heat) {
+        heat = document.createElement('canvas');
+        var st = 8, nx = Math.ceil(W / st), ny = Math.ceil(H / st);
+        heat.width = nx; heat.height = ny;
+        var hc = heat.getContext('2d'), img = hc.createImageData(nx, ny), d = img.data;
+        for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+          var w = c2w(i * st + st / 2, j * st + st / 2), v = Math.tanh(fieldAt(w.x, w.y).V / 150), k = (j * nx + i) * 4;
+          d[k] = v > 0 ? 244 : 0; d[k + 1] = 30; d[k + 2] = v > 0 ? 0 : 246; d[k + 3] = Math.round(Math.abs(v) * 0.55 * 255);
+        }
+        hc.putImageData(img, 0, 0);
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(heat, 0, 0, heat.width * 8, heat.height * 8);
+    }
+    function drawGrid() {
+      var c = w2c(0, 0), st = scale(), x, y;
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+      ctx.beginPath();
+      for (x = c.x % st; x < W; x += st) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      for (y = c.y % st; y < H; y += st) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath(); ctx.moveTo(c.x, 0); ctx.lineTo(c.x, H); ctx.moveTo(0, c.y); ctx.lineTo(W, c.y); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('1 m', c.x + st + 2, c.y + 2);
+    }
+    function drawField() {
+      var d = S.dens;
+      ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      for (var x = d / 2; x < W; x += d) for (var y = d / 2; y < H; y += d) {
+        var w = c2w(x, y), f = fieldAt(w.x, w.y);
+        if (f.E < 1) continue;
+        var len = Math.min(d * 0.45, Math.log10(f.E + 1) * 4), a = Math.atan2(-f.Ey, f.Ex);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+        ctx.strokeStyle = 'hsla(' + (240 - Math.min(f.E / 20, 240)) + ',80%,60%,0.65)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.lineTo(len / 2 - 3, -3); ctx.moveTo(len / 2, 0); ctx.lineTo(len / 2 - 3, 3); ctx.stroke();
+        ctx.restore();
+        if (S.labels && f.E > 5) { ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillText(f.E.toFixed(0), x, y + d * 0.42); }
+      }
+    }
+    function ring(x, y, r) {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    function drawCharges() {
+      charges.forEach(function (q, i) {
+        var c = w2c(q.x, q.y), pos = q.q >= 0;
+        if (sel === i) ring(c.x, c.y, 22 + Math.abs(q.q) * 1.5);
+        ctx.beginPath(); ctx.arc(c.x, c.y, 14 + Math.abs(q.q) * 1.5, 0, 2 * Math.PI);
+        ctx.fillStyle = pos ? '#f43f5e' : '#0ea5e9'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText((pos ? '+' : '\u2212') + fmtQ(Math.abs(q.q)), c.x, c.y);
+      });
+    }
+    function drawProbe() {
+      var c = w2c(probe.x, probe.y), col = qTest >= 0 ? '#f59e0b' : '#a855f7';
+      if (sel === 'probe') ring(c.x, c.y, 18);
+      ctx.beginPath(); ctx.arc(c.x, c.y, 10, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(c.x - 16, c.y); ctx.lineTo(c.x + 16, c.y); ctx.moveTo(c.x, c.y - 16); ctx.lineTo(c.x, c.y + 16); ctx.stroke();
+      if (!S.force) return;
+      var f = fieldAt(probe.x, probe.y), Fx = qTest * QS * f.Ex, Fy = qTest * QS * f.Ey, F = Math.sqrt(Fx * Fx + Fy * Fy);
+      if (F <= 1e-12) return;
+      var a = Math.atan2(-Fy, Fx), L = Math.min(90, Math.log10(F * 1e9 + 1) * 25 + 15);
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(a);
+      ctx.strokeStyle = ctx.fillStyle = '#10b981'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L, 0); ctx.lineTo(L - 8, -5); ctx.lineTo(L - 8, 5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function fmtQ(v) { return (Math.round(v * 100) / 100).toString(); }
+    function fmt(v) {
+      var a = Math.abs(v);
+      if (a !== 0 && (a >= 1e5 || a < 0.01)) return v.toExponential(2);
+      return v.toFixed(2);
+    }
+
+    function readouts() {
+      var np = 0, nn = 0;
+      charges.forEach(function (q) { if (q.q > 0) np++; else if (q.q < 0) nn++; });
+      out('np').textContent = np; out('nn').textContent = nn;
+      var f = fieldAt(probe.x, probe.y), Fx = qTest * QS * f.Ex, Fy = qTest * QS * f.Ey;
+      out('V').textContent = fmt(f.V) + ' V';
+      out('E').textContent = fmt(f.E) + ' N/C';
+      out('F').textContent = fmt(Math.sqrt(Fx * Fx + Fy * Fy) * 1e6) + ' \u00B5N';
+      out('Fx').textContent = fmt(Fx * 1e6); out('Fy').textContent = fmt(Fy * 1e6);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+      if (S.volt) drawHeat();
+      if (S.grid) drawGrid();
+      if (S.field) drawField();
+      drawCharges(); drawProbe(); readouts();
+      dirty = false;
+    }
+    function changed(geom) { dirty = true; if (geom) heat = null; }
+
+    function loop() {
+      if (!root.isConnected) return;
+      if (dirty) render();
+      if (drag >= 0 || dragProbe) syncSliders();
+      requestAnimationFrame(loop);
+    }
+
+    var selEl = $('#' + p + 'sel'), xs = $('#' + p + 'x'), ys = $('#' + p + 'y'), delBtn = $('[data-a="del"]');
+    function rebuildInspector() {
+      var cur = sel;
+      selEl.innerHTML = '';
+      var o = document.createElement('option'); o.value = 'probe'; o.textContent = 'Test probe'; selEl.appendChild(o);
+      charges.forEach(function (c, i) {
+        var op = document.createElement('option'); op.value = String(i);
+        op.textContent = 'Charge ' + (i + 1) + ' (' + (c.q >= 0 ? '+' : '\u2212') + fmtQ(Math.abs(c.q)) + ' nC)';
+        selEl.appendChild(op);
+      });
+      sel = (cur !== 'probe' && cur < charges.length) ? cur : 'probe';
+      selEl.value = String(sel);
+      syncSliders();
+    }
+    function target() { return sel === 'probe' ? probe : charges[sel]; }
+    function syncSliders() {
+      var o = target(); if (!o) return;
+      xs.value = o.x; ys.value = o.y;
+      out('x').textContent = o.x.toFixed(2) + ' m'; out('y').textContent = o.y.toFixed(2) + ' m';
+      delBtn.disabled = sel === 'probe';
+    }
+    function select(t) { sel = t; selEl.value = String(t); syncSliders(); changed(false); }
+
+    function setTool(t) {
+      tool = t;
+      root.querySelectorAll('[data-tool]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tool') === t ? 'true' : 'false'); });
+      canvas.style.cursor = t === 'select' ? 'grab' : 'crosshair';
+    }
+    function ptr(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function inside(w) { return { x: clamp(w.x, -WORLD_W / 2, WORLD_W / 2), y: clamp(w.y, -yMax(), yMax()) }; }
+    function say(s) { out('live').textContent = s; }
+
+    canvas.addEventListener('pointerdown', function (e) {
+      var c = ptr(e), w = inside(c2w(c.x, c.y));
+      var m = parseFloat($('#' + p + 'mag').value); if (!isFinite(m) || m <= 0) m = 1; m = clamp(m, 0.1, 10);
+      if (tool === 'proton' || tool === 'electron') {
+        if (charges.length >= 60) { say('Charge limit reached (60).'); return; }
+        charges.push({ x: w.x, y: w.y, q: tool === 'proton' ? m : -m });
+        rebuildInspector(); select(charges.length - 1); changed(true);
+        say('Added ' + (tool === 'proton' ? 'positive' : 'negative') + ' charge at x = ' + w.x.toFixed(2) + ' m, y = ' + w.y.toFixed(2) + ' m.');
+        return;
+      }
+      if (tool === 'probe') { probe.x = w.x; probe.y = w.y; dragProbe = true; select('probe'); }
+      else {
+        var pc = w2c(probe.x, probe.y);
+        if (Math.hypot(c.x - pc.x, c.y - pc.y) < 18) { dragProbe = true; select('probe'); }
+        else for (var i = charges.length - 1; i >= 0; i--) {
+          var cc = w2c(charges[i].x, charges[i].y);
+          if (Math.hypot(c.x - cc.x, c.y - cc.y) < 18 + Math.abs(charges[i].q) * 1.5) { drag = i; select(i); break; }
+        }
+      }
+      if (drag >= 0 || dragProbe) { try { canvas.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); }
+      changed(false);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (drag < 0 && !dragProbe) return;
+      var c = ptr(e), w = inside(c2w(c.x, c.y));
+      if (dragProbe) { probe.x = w.x; probe.y = w.y; changed(false); }
+      else { charges[drag].x = w.x; charges[drag].y = w.y; changed(true); }
+    });
+    function up() { drag = -1; dragProbe = false; }
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+
+    root.querySelectorAll('[data-tool]').forEach(function (b) { b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); }); });
+    $('#' + p + 'qt').addEventListener('input', function (e) { var v = parseFloat(e.target.value); qTest = isFinite(v) ? clamp(v, -100, 100) : 0; changed(false); });
+    selEl.addEventListener('change', function () { select(selEl.value === 'probe' ? 'probe' : parseInt(selEl.value, 10)); });
+    xs.addEventListener('input', function () { var o = target(); if (!o) return; o.x = parseFloat(xs.value); out('x').textContent = o.x.toFixed(2) + ' m'; changed(sel !== 'probe'); });
+    ys.addEventListener('input', function () { var o = target(); if (!o) return; o.y = parseFloat(ys.value); out('y').textContent = o.y.toFixed(2) + ' m'; changed(sel !== 'probe'); });
+    delBtn.addEventListener('click', function () {
+      if (sel === 'probe') return;
+      charges.splice(sel, 1); sel = 'probe'; rebuildInspector(); changed(true); say('Charge deleted.');
+    });
+    root.querySelectorAll('[data-s]').forEach(function (c) {
+      c.addEventListener('change', function () { S[c.getAttribute('data-s')] = c.checked; changed(false); });
+    });
+    $('#' + p + 'dens').addEventListener('input', function (e) { S.dens = parseInt(e.target.value, 10) || 24; out('dens').textContent = S.dens + ' px'; changed(false); });
+    root.querySelectorAll('[data-preset]').forEach(function (b) { b.addEventListener('click', function () { preset(b.getAttribute('data-preset')); }); });
+    $('[data-a="clear"]').addEventListener('click', function () { charges = []; sel = 'probe'; rebuildInspector(); changed(true); say('All charges cleared.'); });
+
+    var modal = $('[data-m="formulas"]'), opener = $('[data-a="formulas"]');
+    opener.addEventListener('click', function () { modal.hidden = false; $('[data-a="close"]').focus(); });
+    function closeModal() { modal.hidden = true; opener.focus(); }
+    $('[data-a="close"]').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+    function preset(t) {
+      charges = []; probe = { x: 0, y: 0 }; var y, x;
+      if (t === 'dipole') charges.push({ x: -2, y: 0, q: 1 }, { x: 2, y: 0, q: -1 });
+      else if (t === 'quadrupole') charges.push({ x: -1.5, y: 1.5, q: 1 }, { x: 1.5, y: 1.5, q: -1 }, { x: -1.5, y: -1.5, q: -1 }, { x: 1.5, y: -1.5, q: 1 });
+      else if (t === 'capacitor') for (y = -2.5; y <= 2.5; y += 1) charges.push({ x: -2, y: y, q: 1 }, { x: 2, y: y, q: -1 });
+      else if (t === 'line') { probe.y = 1.5; for (x = -3; x <= 3; x += 1) charges.push({ x: x, y: 0, q: 1 }); }
+      sel = 'probe'; rebuildInspector(); changed(true);
+      say('Loaded preset: ' + t + '.');
+    }
+
+    var runsEl = out('runs');
+    function renderRuns() {
+      var runs = loadRuns();
+      runsEl.innerHTML = '';
+      if (!runs.length) { runsEl.innerHTML = '<div class="efs-empty">No saved setups yet.</div>'; return; }
+      runs.forEach(function (r) {
+        var d = document.createElement('div'); d.className = 'efs-run';
+        var info = document.createElement('div'); info.textContent = r.name;
+        var sm = document.createElement('small'); sm.textContent = r.charges.length + ' charge' + (r.charges.length === 1 ? '' : 's'); info.appendChild(sm);
+        var bx = document.createElement('div'); bx.style.display = 'flex'; bx.style.gap = '4px';
+        var ld = document.createElement('button'); ld.type = 'button'; ld.textContent = 'Load';
+        ld.setAttribute('aria-label', 'Load ' + r.name);
+        ld.addEventListener('click', function () {
+          charges = r.charges.map(function (c) { return { x: c.x, y: c.y, q: c.q !== undefined ? c.q : c.type * c.mag }; });
+          probe = { x: r.probe.x, y: r.probe.y }; sel = 'probe'; rebuildInspector(); changed(true); say('Loaded ' + r.name + '.');
+        });
+        var dl = document.createElement('button'); dl.type = 'button'; dl.className = 'efs-danger'; dl.textContent = '\u2715';
+        dl.setAttribute('aria-label', 'Delete ' + r.name);
+        dl.addEventListener('click', function () { saveRuns(loadRuns().filter(function (z) { return z.id !== r.id; })); renderRuns(); });
+        bx.appendChild(ld); bx.appendChild(dl); d.appendChild(info); d.appendChild(bx); runsEl.appendChild(d);
+      });
+    }
+    $('[data-a="save"]').addEventListener('click', function () {
+      var runs = loadRuns();
+      runs.unshift({ id: Date.now(), name: 'Setup ' + new Date().toLocaleTimeString(),
+        charges: charges.map(function (c) { return { x: c.x, y: c.y, q: c.q }; }), probe: { x: probe.x, y: probe.y } });
+      saveRuns(runs.slice(0, 30)); renderRuns(); say('Setup saved.');
+    });
+
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+    else window.addEventListener('resize', resize);
+    resize();
+    preset('dipole');
+    renderRuns();
+    requestAnimationFrame(loop);
+  }
+
+  function boot() {
+    var els = document.querySelectorAll('.efield-sim');
+    if (!els.length) { var d = document.createElement('div'); d.className = 'efield-sim'; document.body.appendChild(d); els = [d]; }
+    Array.prototype.forEach.call(els, mount);
+  }
+  window.EFieldSim = { mount: mount };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
